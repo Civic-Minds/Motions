@@ -6,6 +6,10 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+### Added
+
+- **Winnipeg is now available as a local-only prototype**: Added an importer for the City’s official council voting dataset and a dev-only Winnipeg route with motions, meetings, councillors, topics, and election context; it remains off the public selector until the source coverage is reviewed.
+
 ### Security
 
 - **Patched two dependency vulnerabilities**: zod (high) and minimatch (medium) now resolve to fixed versions, closing Dependabot alerts #70 and #71.
