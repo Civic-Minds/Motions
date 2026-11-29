@@ -39,6 +39,10 @@ const HISTORICAL_NOTE = args['historical']
   ? '\nThis motion is from a past council term, not the current one. Write in the past tense and never call it, its members or its term "current".\n'
   : '';
 const SAVE_EVERY  = 10;
+// --delay=<seconds> between batches (default 10: Gemini free-tier pace) and
+// --concurrency=<n> requests per batch (default 1). Paid keys can go faster.
+const DELAY_MS    = args['delay'] !== undefined ? Math.round(parseFloat(args['delay']) * 1000) : 10000;
+const CONCURRENCY = args['concurrency'] ? Math.max(1, parseInt(args['concurrency'], 10)) : 1;
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
@@ -187,14 +191,15 @@ async function main() {
 
   let done = 0, failed = 0;
 
-  for (const motion of limited) {
-    process.stdout.write(`[${done + 1}/${limited.length}] ${motion.id} — ${motion.title.slice(0, 50)}… `);
-    try {
-      const idx = motions.findIndex(m => m.id === motion.id);
+  const indexById = new Map(motions.map((m, i) => [m.id, i]));
+  let started = 0;
 
+  async function processOne(motion) {
+    const label = `[${++started}/${limited.length}] ${motion.id} — ${motion.title.slice(0, 50)}…`;
+    try {
+      const idx = indexById.get(motion.id);
       if (FILL_AMOUNTS) {
-        const keyAmounts = await extractAmountsOnly(motion);
-        motions[idx].keyAmounts = keyAmounts;
+        motions[idx].keyAmounts = await extractAmountsOnly(motion);
       } else {
         const { summary, significance, keyAmounts } = await summarizeAndExtract(motion);
         if (summary) motions[idx].summary = summary;
@@ -204,22 +209,23 @@ async function main() {
         }
         motions[idx].keyAmounts = keyAmounts;
       }
-
-      console.log('✓');
+      console.log(`${label} ✓`);
       done++;
-
-      if (done % SAVE_EVERY === 0) {
-        fs.writeFileSync(DATA_PATH, JSON.stringify(motions, null, 2));
-        saveCache(motions);
-        console.log(`   💾 Saved (${done} done)`);
-      }
-
-      // 10s delay → ~6 req/min, within Gemini 2.5 Flash free tier limit
-      await new Promise(r => setTimeout(r, 10000));
     } catch (err) {
-      console.log(`✗ ${err.message}`);
+      console.log(`${label} ✗ ${err.message}`);
       failed++;
     }
+  }
+
+  for (let i = 0; i < limited.length; i += CONCURRENCY) {
+    const before = done;
+    await Promise.all(limited.slice(i, i + CONCURRENCY).map(processOne));
+    if (Math.floor(done / SAVE_EVERY) > Math.floor(before / SAVE_EVERY)) {
+      fs.writeFileSync(DATA_PATH, JSON.stringify(motions, null, 2));
+      saveCache(motions);
+      console.log(`   💾 Saved (${done} done)`);
+    }
+    if (DELAY_MS && i + CONCURRENCY < limited.length) await new Promise(r => setTimeout(r, DELAY_MS));
   }
 
   fs.writeFileSync(DATA_PATH, JSON.stringify(motions, null, 2));
