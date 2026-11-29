@@ -97,7 +97,7 @@ function topPrefixes(project, limit = 10) {
 }
 
 function table(title, rows) {
-  const clean = (s) => String(s).replace(/\|/g, '\\|').replace(/`/g, "'").slice(0, 200);
+  const clean = (s) => String(s).replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/`/g, "'").slice(0, 200);
   const lines = rows.map((r) => `| ${r.count.toLocaleString('en-US')} | \`${clean(r.key)}\` |`);
   return [`### ${title}`, '', '| Requests | Value |', '| ---: | --- |', ...lines, ''].join('\n');
 }

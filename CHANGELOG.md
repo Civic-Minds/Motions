@@ -9,6 +9,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 ### Security
 
 - **Patched two dependency vulnerabilities**: zod (high) and minimatch (medium) now resolve to fixed versions, closing Dependabot alerts #70 and #71.
+- **Bot-traffic reports escape backslashes**: A crafted request path can no longer break out of the report table, closing code scanning alert #2.
 
 ### Changed
 
