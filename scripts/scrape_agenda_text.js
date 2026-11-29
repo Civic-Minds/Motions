@@ -13,6 +13,8 @@
  *   node scripts/scrape_agenda_text.js
  *   node scripts/scrape_agenda_text.js --limit=10     (test run)
  *   node scripts/scrape_agenda_text.js --min-year=2022 (skip older archive records)
+ *   node scripts/scrape_agenda_text.js --vancouver --headed --delay=60 (Vancouver blocks headless
+ *     browsers and fast paging; run from a desktop with a visible window)
  */
 
 import { chromium } from 'playwright-core';
@@ -29,7 +31,9 @@ const IS_VANCOUVER = !!args.vancouver;
 const DATA_PATH = path.join(process.cwd(), IS_VANCOUVER ? 'public/data/vancouver/motions.json' : 'public/data/motions.json');
 const LIMIT   = args['limit'] ? parseInt(args['limit'], 10) : Infinity;
 const MIN_YEAR = args['min-year'] ? parseInt(args['min-year'], 10) : null;
-const DELAY_MS = 1200; // be polite
+// Pause between page loads (--delay=<seconds>). Vancouver's firewall blocks fast paging.
+const DELAY_MS = args['delay'] ? Math.round(parseFloat(args['delay']) * 1000) : 1200;
+const HEADED = !!args.headed;
 
 async function extractTorontoAgendaText(page) {
   return page.evaluate(() => {
@@ -113,7 +117,9 @@ async function main() {
     !m.summary  // already summarized (body was stripped) — no need to re-scrape
   );
 
-  const queue = targets.slice(0, LIMIT);
+  // Group motions from the same agenda page so each page loads once.
+  const queue = targets.slice(0, LIMIT)
+    .sort((a, b) => String(IS_VANCOUVER ? a.agendaUrl : a.url).localeCompare(String(IS_VANCOUVER ? b.agendaUrl : b.url)));
 
   console.log(`\n🎯 ${targets.length} motions need scraping${MIN_YEAR ? ` (from ${MIN_YEAR})` : ''}`);
   if (LIMIT < Infinity) console.log(`   Running first ${queue.length} (--limit=${LIMIT})`);
@@ -124,11 +130,13 @@ async function main() {
     return;
   }
 
-  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  const browser = await chromium.launch({ channel: 'chrome', headless: !HEADED });
   const context = await browser.newContext({
     viewport: { width: 1280, height: 800 },
     locale: 'en-CA',
-    userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'
+    // Headed runs use the real browser's own user agent: a mismatched one is
+    // itself a bot signal to Cloudflare.
+    ...(HEADED ? {} : { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36' }),
   });
   const page = await context.newPage();
 
@@ -137,6 +145,7 @@ async function main() {
 
   let succeeded = 0;
   let failed = 0;
+  let loadedUrl = null;
 
   for (let i = 0; i < queue.length; i++) {
     const m = queue[i];
@@ -144,16 +153,25 @@ async function main() {
     process.stdout.write(`[${i + 1}/${queue.length}] ${m.id} — ${m.title.slice(0, 60)}… `);
 
     try {
-      await page.goto(agendaUrl, { waitUntil: 'domcontentloaded', timeout: 15000 });
-      await page.waitForTimeout(800); // let JS settle
+      const reuse = agendaUrl === loadedUrl;
+      if (!reuse) {
+        loadedUrl = null;
+        await page.goto(agendaUrl, { waitUntil: 'domcontentloaded', timeout: 15000 });
+        await page.waitForTimeout(800); // let JS settle
+        loadedUrl = agendaUrl;
+      }
 
       // Check for access denied
       const pageTitle = await page.title();
-      if (pageTitle.toLowerCase().includes('access denied') ||
-          pageTitle.toLowerCase().includes('attention required') ||
-          pageTitle.toLowerCase().includes('error') ||
+      if (/access denied|attention required/i.test(pageTitle)) {
+        // A firewall block: retrying only deepens it. Stop and keep progress.
+        console.log(`⛔ blocked by the site's firewall (${pageTitle}); stopping run`);
+        failed++;
+        break;
+      }
+      if (pageTitle.toLowerCase().includes('error') ||
           pageTitle.toLowerCase().includes("can't be found")) {
-        console.log(`⛔ blocked (${pageTitle})`);
+        console.log(`⛔ page unavailable (${pageTitle})`);
         failed++;
         continue;
       }
@@ -180,7 +198,8 @@ async function main() {
       failed++;
     }
 
-    if (i < queue.length - 1) await page.waitForTimeout(DELAY_MS);
+    const nextUrl = queue[i + 1] && (IS_VANCOUVER ? queue[i + 1].agendaUrl : queue[i + 1].url);
+    if (i < queue.length - 1 && nextUrl !== loadedUrl) await page.waitForTimeout(DELAY_MS);
   }
 
   await browser.close();
