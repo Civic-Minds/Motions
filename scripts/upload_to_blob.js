@@ -48,9 +48,17 @@ const secondaryCity = cityOnlyArg ? cityOnlyArg.slice('--city-only='.length)
 if (!vancouverOnly && !cityOnlyArg) await uploadDataDirectory('public/data');
 if (secondaryCity) await uploadDataDirectory(`public/data/${secondaryCity}`, `${secondaryCity}/`);
 
+// A city-only upload sends only that city's caches (CACHE_CITY). Toronto's
+// caches (summaries, notability) go up only with Toronto's data, so a local
+// city-only run can't overwrite them with a partial local copy.
+const uploadsToronto = !vancouverOnly && !cityOnlyArg;
+const CACHE_CITY = { 'vancouver_address_geocodes.json': 'vancouver' };
+const cacheBelongsToUpload = filename =>
+  CACHE_CITY[filename] ? CACHE_CITY[filename] === secondaryCity : uploadsToronto;
+
 for (const filename of CACHE_FILES) {
   const filePath = path.join(process.cwd(), 'scripts/cache', filename);
-  if (!fs.existsSync(filePath)) continue;
+  if (!fs.existsSync(filePath) || !cacheBelongsToUpload(filename)) continue;
   const content = fs.readFileSync(filePath);
   const { url } = await put(`cache/${filename}`, content, {
     access: 'public',
