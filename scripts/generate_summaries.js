@@ -33,6 +33,11 @@ const CACHE_PATH = path.join(process.cwd(), CITY === 'toronto' ? 'scripts/cache/
 const LIMIT       = args['limit']        ? parseInt(args['limit'], 10) : Infinity;
 const FORCE       = !!args['force'];
 const FILL_AMOUNTS = !!args['fill-amounts'];
+// --historical: motions from a past council term. Without this, the model
+// describes them as current ("for the current term").
+const HISTORICAL_NOTE = args['historical']
+  ? '\nThis motion is from a past council term, not the current one. Write in the past tense and never call it, its members or its term "current".\n'
+  : '';
 const SAVE_EVERY  = 10;
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
@@ -83,7 +88,7 @@ async function summarizeAndExtract(motion) {
   const bodySnippet = motion.body.slice(0, 3000);
 
   const prompt = `${SUMMARY_RULES}
-
+${HISTORICAL_NOTE}
 ${SIGNIFICANCE_RULES}
 
 ${AMOUNTS_RULES}
