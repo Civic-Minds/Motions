@@ -149,6 +149,10 @@ jobs:
         if: inputs.source_only != true
         run: node scripts/fetch_candidates.js
 
+      - name: Refresh Toronto council roster
+        if: inputs.source_only != true
+        run: node scripts/fetch_toronto_councillors.js
+
       - name: Scrape agenda text
         if: inputs.source_only != true
         run: node scripts/scrape_agenda_text.js --min-year=2022

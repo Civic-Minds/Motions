@@ -18,6 +18,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ### Fixed
 
+- **Councils updated after the October 2026 elections**: Toronto, Vancouver, Victoria and Yellowknife now show their newly elected mayors and councillors, and departing members are marked as former. Toronto's roster now refreshes itself from the City's open data, so future elections won't need a manual update.
 - **Victoria and Yellowknife meetings no longer lose their motions when the City blocks minutes downloads**: A blocked meeting keeps its existing motion links, and a refresh where most downloads are blocked, or where data has gone stale, now stops before publishing.
 - **Yellowknife motions are current again**: Meetings since May 2026 are now read from the City's web version of the minutes, adding about 100 missing motions with clean titles, outcomes and attendance-based votes.
 - **Victoria minutes download again**: The importer now gets past the City's browser check, so meetings since June 2026 can be imported instead of being skipped.

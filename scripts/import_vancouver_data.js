@@ -60,23 +60,41 @@ const MEMBER_NAME_MAP = {
     'Councillor B Montague': 'Brian Montague',
     'Councillor S Orr': 'Sean Orr',
     'Councillor L Zhou': 'Lenny Zhou',
+    // 2026-2030 term (sworn in 2026-11-02). Abbreviations follow the dataset's
+    // "Councillor <initial> <surname>" pattern; check them against the first
+    // new-term votes. Fry keeps one profile across his councillor and mayor terms.
+    'Mayor P Fry': 'Pete Fry',
+    'Councillor A Reilly': 'Annette Reilly',
+    'Councillor C Leslie': 'Chloe Leslie',
+    'Councillor D Singh': 'Devyani Singh',
+    'Councillor S Smith': 'Stephanie Smith',
+    'Councillor C Dumont': 'Camil Dumont',
+    'Councillor S Yi-Kieran': 'Solomon Yi-Kieran',
+    'Councillor B Burns': 'Bridget Burns',
 };
-// Every member of the current term, current or not -- also the published
+// Every member since the 2022 term, current or not -- also the published
 // roster (via the `current` flag). Flip a departing member to false rather
 // than deleting them, so their older votes still attribute correctly.
-// Update after the 2026-10-17 election once the new council is seated.
+// Council elected 2026-10-17 (official declaration 2026-10-21).
 const CURRENT_COUNCIL = [
-    { name: 'Mayor Ken Sim', current: true },
-    { name: 'Rebecca Bligh', current: true },
-    { name: 'Lisa Dominato', current: true },
     { name: 'Pete Fry', current: true },
-    { name: 'Sarah Kirby-Yung', current: true },
+    { name: 'Bridget Burns', current: true },
+    { name: 'Camil Dumont', current: true },
     { name: 'Mike Klassen', current: true },
+    { name: 'Chloe Leslie', current: true },
     { name: 'Lucy Maloney', current: true },
-    { name: 'Peter Meiszner', current: true },
-    { name: 'Brian Montague', current: true },
     { name: 'Sean Orr', current: true },
-    { name: 'Lenny Zhou', current: true },
+    { name: 'Annette Reilly', current: true },
+    { name: 'Devyani Singh', current: true },
+    { name: 'Stephanie Smith', current: true },
+    { name: 'Solomon Yi-Kieran', current: true },
+    { name: 'Mayor Ken Sim', current: false },
+    { name: 'Rebecca Bligh', current: false },
+    { name: 'Lisa Dominato', current: false },
+    { name: 'Sarah Kirby-Yung', current: false },
+    { name: 'Peter Meiszner', current: false },
+    { name: 'Brian Montague', current: false },
+    { name: 'Lenny Zhou', current: false },
 ];
 
 const classifyTopic = classifyVancouverTopic;
@@ -214,7 +232,7 @@ async function main() {
     fs.writeFileSync(path.join(DATA_DIR, 'meetings.json'), JSON.stringify([...meetingsById.values()], null, 2));
     fs.writeFileSync(path.join(DATA_DIR, 'councillors.json'), JSON.stringify(CURRENT_COUNCIL, null, 2));
 
-    console.log(`Imported ${motions.length.toLocaleString()} Vancouver vote events from ${CURRENT_COUNCIL.length} current members across ${meetingsById.size} meetings.`);
+    console.log(`Imported ${motions.length.toLocaleString()} Vancouver vote events from ${CURRENT_COUNCIL.filter(m => m.current).length} current members across ${meetingsById.size} meetings.`);
     console.log(`Date range: ${motions[0]?.date ?? 'none'} → ${motions.at(-1)?.date ?? 'none'}`);
 }
 

@@ -56,18 +56,21 @@ const CALENDAR_API_URL = `${CALENDAR_URL}/MeetingsCalendarView.aspx/GetCalendarM
 // members by surname only ("Mayor Alto", "Councillor Coleman") -- this list
 // resolves those surnames while parsing, and is also the published roster
 // (via the `current` flag). Flip a departing member to false rather than
-// deleting them, so their older minutes still parse correctly. Update after
-// the 2026-10-17 election once the new council is seated.
+// deleting them, so their older minutes still parse correctly. Council
+// elected 2026-10-17 (official declaration 2026-10-21).
 export const COUNCIL_MEMBERS = [
   { name: 'Marianne Alto', current: true },
+  { name: 'Wendy Bowkett', current: true },
   { name: 'Jeremy Caradonna', current: true },
-  { name: 'Chris Coleman', current: true },
+  { name: 'Melissa Cseszko', current: true },
   { name: 'Matt Dell', current: true },
   { name: 'Marg Gardiner', current: true },
   { name: 'Stephen Hammond', current: true },
-  { name: 'Susan Kim', current: true },
-  { name: 'Krista Loughton', current: true },
+  { name: 'Jack Sandor', current: true },
   { name: 'Dave Thompson', current: true },
+  { name: 'Chris Coleman', current: false },
+  { name: 'Susan Kim', current: false },
+  { name: 'Krista Loughton', current: false },
 ];
 
 const DATA_DIR = path.join(process.cwd(), 'public/data/victoria');

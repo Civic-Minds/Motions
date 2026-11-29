@@ -7,42 +7,49 @@ export const FORMER_MEMBERS = {
   'Gary Crawford':      'Resigned August 2023',
   'Jaye Robinson':      'Passed away June 2024',
   'Jennifer McKelvie':  'Resigned May 2025',
+  'Gord Perks':         'Term ended November 2026',
+  'Frances Nunziata':   'Term ended November 2026',
+  'Dianne Saxe':        'Term ended November 2026',
+  'Chris Moise':        'Term ended November 2026',
+  'Paula Fletcher':     'Term ended November 2026',
+  'Brad Bradford':      'Term ended November 2026',
+  'Jamaal Myers':       'Term ended November 2026',
 };
 
 export const COUNCILLORS = [
-    'Olivia Chow', 'Stephen Holyday', 'Amber Morley', 'Gord Perks', 'Alejandra Bravo',
-    'Mike Colle', 'Anthony Perruzza', 'Josh Matlow', 'Dianne Saxe', 'Ausma Malik', 'Chris Moise',
-    'Paula Fletcher', 'Lily Cheng', 'Shelley Carroll', 'Jon Burnside', 'Rachel Chernos Lin',
-    'Brad Bradford', 'Parthi Kandavel', 'Paul Ainslie', 'Jamaal Myers', 'Neethan Shan',
-    'Michael Thompson', 'Nick Mantas', 'Vincent Crisanti', 'Frances Nunziata', 'James Pasternak'
+    'Olivia Chow', 'Vincent Crisanti', 'Stephen Holyday', 'Amber Morley', 'Diana Chan McNally',
+    'Chiara Padovani', 'James Pasternak', 'Anthony Perruzza', 'Mike Colle', 'Alejandra Bravo',
+    'Ausma Malik', 'Mike Layton', 'Josh Matlow', 'Curran Stikuts', 'Sara Ehrhardt',
+    'Rachel Chernos Lin', 'Jon Burnside', 'Shelley Carroll', 'Lily Cheng', 'Nate Erskine-Smith',
+    'Parthi Kandavel', 'Michael Thompson', 'Nick Mantas', 'Shaun Chen', 'Paul Ainslie', 'Neethan Shan',
 ];
 
-// ─── Ward → Councillor mapping (2022–2026 term, by-election winners included) ─
+// ─── Ward → Councillor mapping (2026–2030 term) ─
 
 export const WARD_COUNCILLORS = {
     '1':  'Vincent Crisanti',
     '2':  'Stephen Holyday',
     '3':  'Amber Morley',
-    '4':  'Gord Perks',
-    '5':  'Frances Nunziata',
+    '4':  'Diana Chan McNally',
+    '5':  'Chiara Padovani',
     '6':  'James Pasternak',
     '7':  'Anthony Perruzza',
     '8':  'Mike Colle',
     '9':  'Alejandra Bravo',
     '10': 'Ausma Malik',
-    '11': 'Dianne Saxe',
+    '11': 'Mike Layton',
     '12': 'Josh Matlow',
-    '13': 'Chris Moise',
-    '14': 'Paula Fletcher',
+    '13': 'Curran Stikuts',
+    '14': 'Sara Ehrhardt',
     '15': 'Rachel Chernos Lin',
     '16': 'Jon Burnside',
     '17': 'Shelley Carroll',
     '18': 'Lily Cheng',
-    '19': 'Brad Bradford',
+    '19': 'Nate Erskine-Smith',
     '20': 'Parthi Kandavel',
     '21': 'Michael Thompson',
     '22': 'Nick Mantas',
-    '23': 'Jamaal Myers',
+    '23': 'Shaun Chen',
     '24': 'Paul Ainslie',
     '25': 'Neethan Shan',
 };

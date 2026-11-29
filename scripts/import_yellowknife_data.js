@@ -27,16 +27,23 @@ const CALENDAR_API_URL = `${CALENDAR_URL}/MeetingsCalendarView.aspx/GetCalendarM
 // departure still reference the departed member by name, so this stays the
 // single list used both for parsing and for the published roster (via the
 // `current` flag) -- flip it to false rather than deleting the entry.
+// Council elected 2026-10-19.
 export const COUNCIL_MEMBERS = [
-  { name: 'Mayor Ben Hendriksen', current: true },
-  { name: 'Garett Cochrane', current: true },
-  { name: 'Ryan Fequet', current: true },
+  { name: 'Mayor Melissa Syer', current: true },
+  { name: 'Adrian Bell', current: true },
+  { name: 'Keneisha Buddoo', current: true },
+  { name: 'Donna Lee Demarcke', current: true },
+  { name: 'Cody Drygeese', current: true },
   { name: 'Rob Foote', current: true },
-  { name: 'Cat McGurk', current: true },
-  { name: 'Tom McLennan', current: true },
-  { name: 'Stacie Arden-Smith', current: true },
+  { name: 'Rylund Johnson', current: true },
   { name: 'Steve Payne', current: true },
   { name: 'Rob Warburton', current: true },
+  { name: 'Mayor Ben Hendriksen', current: false },
+  { name: 'Garett Cochrane', current: false },
+  { name: 'Ryan Fequet', current: false },
+  { name: 'Cat McGurk', current: false },
+  { name: 'Tom McLennan', current: false },
+  { name: 'Stacie Arden-Smith', current: false },
   { name: 'Mayor Rebecca Alty', current: false },
 ];
 
