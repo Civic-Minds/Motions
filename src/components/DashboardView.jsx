@@ -506,7 +506,7 @@ export default function DashboardView({ motions, meetings = [], councillors = []
       .filter(m => !usedIds.has(m.id))
       .sort((a, b) => new Date(b.date) - new Date(a.date) || (b.significance ?? 0) - (a.significance ?? 0))
       .slice(0, 3);
-  }, [primaryMotions, followedHighlights, highlights, wardHighlights, isYellowknife, isVictoria]);
+  }, [primaryMotions, followedHighlights, highlights, wardHighlights, isYellowknife, isVictoria, isWinnipeg]);
 
   const homeMotionCards = useMemo(() => {
     const preferred = highlights.length > 0
