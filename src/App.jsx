@@ -1,6 +1,9 @@
 import React, { lazy, Suspense, useState, useEffect, useMemo, useRef } from 'react';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
+
+// Set by index.html when the browser has opted out with ?notrack.
+const skipIfNoTrack = event => (window.__motionsNoTrack ? null : event);
 import { BrowserRouter, Routes, Route, Navigate, Link, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X, Search, MapPin, ChevronDown } from 'lucide-react';
 import { WARD_COUNCILLORS } from './constants/data';
@@ -520,8 +523,8 @@ export default function App() {
     return (
       <BrowserRouter>
         <StandaloneShell />
-        <Analytics />
-        <SpeedInsights />
+        <Analytics beforeSend={skipIfNoTrack} />
+        <SpeedInsights beforeSend={skipIfNoTrack} />
       </BrowserRouter>
     );
   }
@@ -539,8 +542,8 @@ export default function App() {
       <AppProvider jurisdiction={jurisdiction}>
         <AppShell />
       </AppProvider>
-      <Analytics />
-      <SpeedInsights />
+      <Analytics beforeSend={skipIfNoTrack} />
+      <SpeedInsights beforeSend={skipIfNoTrack} />
     </BrowserRouter>
   );
 }

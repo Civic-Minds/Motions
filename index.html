@@ -28,13 +28,32 @@
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
-    <!-- Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-5R2MTWL37T"></script>
+    <!-- Google Analytics. Visiting with ?notrack keeps our own visits (and test
+         runs) out of analytics in that browser; ?notrack=0 turns tracking back on. -->
     <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-5R2MTWL37T');
+      (function () {
+        var KEY = 'motions-notrack';
+        try {
+          var param = new URLSearchParams(location.search).get('notrack');
+          if (param === '0') localStorage.removeItem(KEY);
+          else if (param !== null) localStorage.setItem(KEY, '1');
+          window.__motionsNoTrack = localStorage.getItem(KEY) === '1';
+        } catch (e) {
+          window.__motionsNoTrack = /[?&]notrack(?!=0)/.test(location.search);
+        }
+        if (window.__motionsNoTrack) {
+          window['ga-disable-G-5R2MTWL37T'] = true;
+          return;
+        }
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { dataLayer.push(arguments); };
+        gtag('js', new Date());
+        gtag('config', 'G-5R2MTWL37T');
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=G-5R2MTWL37T';
+        document.head.appendChild(s);
+      })();
     </script>
 
     <!-- Fonts: preload + non-blocking swap so the font stylesheet doesn't hold up first paint -->
