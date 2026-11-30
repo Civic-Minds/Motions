@@ -23,6 +23,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ### Fixed
 
+- **Toronto's election page scrolled sideways on phones**: The Share button pushed past the screen edge; the section header now wraps instead.
 - **Old links without a city showed a blank page**: Links like `/wards` or `/motions/…` from before city pages existed now open the Toronto page, and the map's "wards" link no longer lands on a blank page.
 - **A broken meeting link showed a blank page**: Opening a meeting that doesn't exist now says "Meeting not found" instead of crashing.
 - **Toronto's upcoming meetings were missing after the election**: Meetings for the new council term are now picked up from the City's meeting system as soon as they're scheduled, instead of waiting for the open-data calendar to catch up.

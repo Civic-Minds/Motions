@@ -240,7 +240,7 @@ function TrusteeSection({ candidateData, wardId, geoData, onCityWardChange }) {
     <section className="order-7 space-y-3">
       {geoData && (
         <div>
-          <div className="mb-2 flex items-center justify-between gap-3 px-1">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-3 px-1">
             <h3 className="text-lg font-bold text-slate-900">Trustee candidates</h3>
             <div className="flex items-center gap-2">
               <ChangeSystemButton boardId={boardId} boards={TRUSTEE_BOARDS} onChange={setBoardId} />
@@ -657,7 +657,7 @@ export default function ElectionView() {
 
       {/* Candidates by ward */}
       <section className="order-6 space-y-4">
-        <div className="flex items-end justify-between px-2">
+        <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2 px-2">
           <div className="space-y-1">
             <h3 className="text-lg font-bold text-slate-900">Mayor and councillor candidates</h3>
           </div>
