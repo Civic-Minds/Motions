@@ -563,7 +563,7 @@ export default function ElectionView() {
             <div className="grid grid-cols-2 gap-3 items-stretch flex-1 min-w-0">
               <ElectionSummaryCard pill={electionOver ? 'Voting closed' : 'Where to vote'} pillClass={electionOver ? 'bg-slate-100 text-slate-600' : 'bg-blue-50 text-[#004a99]'} footer={
                 electionOver
-                  ? <Link to="/councillors" className="text-[9px] font-semibold text-[#004a99]">See council</Link>
+                  ? <Link to="/councillors" className="shrink-0 whitespace-nowrap text-[9px] font-semibold text-[#004a99]">See council</Link>
                   : <a href="https://www.toronto.ca/city-government/elections/voter-information/myvote/" target="_blank" rel="noopener noreferrer" className="text-[9px] font-semibold text-[#004a99]">Register ↗</a>
               }>
                 <p className="text-xs font-semibold text-slate-800 leading-snug flex-1">

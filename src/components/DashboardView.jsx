@@ -648,7 +648,7 @@ export default function DashboardView({ motions, meetings = [], councillors = []
               <p className="text-xs font-semibold text-slate-800 line-clamp-3 leading-snug">Every Vancouver resident shares the same at-large council.</p>
               <CivicCardFooter>
                 <span className="text-[9px] text-slate-500">Mayor + 10 councillors</span>
-                <Link to="/councillors" className="text-[9px] font-semibold text-[#004a99]">See council</Link>
+                <Link to="/councillors" className="shrink-0 whitespace-nowrap text-[9px] font-semibold text-[#004a99]">See council</Link>
               </CivicCardFooter>
             </CivicCard>
           </div>
@@ -662,7 +662,7 @@ export default function DashboardView({ motions, meetings = [], councillors = []
               <p className="text-xs font-semibold text-slate-800 line-clamp-3 leading-snug">{jurisdiction.geography === 'atLarge' ? `${jurisdiction.name} elects councillors citywide — browse the full council.` : `Ward-level browsing isn’t available for ${jurisdiction.name} yet — browse the full council instead.`}</p>
               <CivicCardFooter>
                 <span className="text-[9px] text-slate-500">{currentMemberCount} members</span>
-                <Link to="/councillors" className="text-[9px] font-semibold text-[#004a99]">See council</Link>
+                <Link to="/councillors" className="shrink-0 whitespace-nowrap text-[9px] font-semibold text-[#004a99]">See council</Link>
               </CivicCardFooter>
             </CivicCard>
           </div>
