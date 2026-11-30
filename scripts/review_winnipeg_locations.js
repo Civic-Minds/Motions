@@ -10,7 +10,6 @@ import path from 'node:path';
 import { locationsFromWinnipegTitle } from './lib/winnipegGeocoding.js';
 import { WINNIPEG_LOCATION_OVERRIDES } from './lib/winnipegLocationOverrides.js';
 
-/* global process */
 
 const DATA_DIR = path.join(process.cwd(), 'public/data/winnipeg');
 const DATA_PATH = path.join(DATA_DIR, 'motions.json');

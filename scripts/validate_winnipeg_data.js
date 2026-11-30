@@ -4,7 +4,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { findWinnipegTitleIssues } from './lib/winnipegTitle.js';
 
-/* global process */
 
 const DATA_DIR = path.join(process.cwd(), 'public/data/winnipeg');
 const motions = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'motions.json'), 'utf8'));

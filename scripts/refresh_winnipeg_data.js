@@ -2,7 +2,6 @@
 
 import { execFileSync } from 'node:child_process';
 
-/* global process */
 
 const steps = [
     ['import_winnipeg_data.js', []],

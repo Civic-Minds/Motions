@@ -18,8 +18,6 @@ import { isAdministrativeTitle } from './lib/topicClassification.js';
 import { normalizeWinnipegTitle } from './lib/winnipegTitle.js';
 import { locationsFromWinnipegTitle } from './lib/winnipegGeocoding.js';
 
-/* global process */
-
 export const DATASET_URL = 'https://data.winnipeg.ca/resource/f9mn-vti8.json';
 export const SOURCE_URL = 'https://data.winnipeg.ca/Council-Services/Council-Voting-Data/f9mn-vti8';
 export const COUNCIL_URL = 'https://www.winnipeg.ca/city-governance/mayor-council/council-members';
@@ -37,13 +35,21 @@ const MEMBER_NAMES = {
     Allard: 'Matt Allard', Eadie: 'Ross Eadie', Wyatt: 'Russ Wyatt',
     Dobson: 'Shawn Dobson', Rollins: 'Sherri Rollins', Santos: 'Vivian Santos',
     Gillingham: 'Scott Gillingham', Bowman: 'Brian Bowman',
+    Klein: 'Kevin Klein', Nason: 'Shawn Nason', Schreyer: 'Jason Schreyer',
+    // Elected October 28, 2026.
+    Palmer: 'Jeff Palmer', Smith: 'Natalie Smith', McFarlane: 'Greg McFarlane',
+    MacArthur: 'Sara MacArthur', Ryback: 'Kelly Ryback', DuBois: 'Ray DuBois',
+    Dubois: 'Ray DuBois', Sigurdson: 'Chris Sigurdson', Meseman: 'Lora Meseman',
+    Brar: 'Jasmine Brar',
 };
 
+// Council elected October 28, 2026. Members who left stay in the vote
+// history and are listed as former by buildCouncil().
 export const CURRENT_COUNCIL = [
-    'Scott Gillingham', 'Brian Mayes', 'Cindy Gilroy', 'Devi Sharma',
-    'Emma Durand-Wood', 'Evan Duncan', 'Janice Lukes', 'Jeff Browaty',
-    'John Orlikow', 'Markus Chambers', 'Matt Allard', 'Ross Eadie',
-    'Russ Wyatt', 'Shawn Dobson', 'Sherri Rollins', 'Vivian Santos',
+    'Scott Gillingham', 'Evan Duncan', 'Cindy Gilroy', 'Emma Durand-Wood',
+    'Jeff Palmer', 'Natalie Smith', 'Jeff Browaty', 'Greg McFarlane',
+    'Vivian Santos', 'Sara MacArthur', 'Matt Allard', 'Kelly Ryback',
+    'Ray DuBois', 'Chris Sigurdson', 'Lora Meseman', 'Jasmine Brar',
 ].map(name => ({ name, current: true }));
 
 function buildCouncil(rows) {

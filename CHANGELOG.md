@@ -8,7 +8,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ### Added
 
-- **Winnipeg is now available as a local-only prototype**: Added an importer for the City’s official council voting dataset and a dev-only Winnipeg route with motions, meetings, councillors, topics, and election context; it remains off the public selector until the source coverage is reviewed.
+- **Winnipeg council votes, hidden until launch**: About 9,000 motions since September 2020 come from the City's official voting data, with the council elected in October 2026 and past members marked as former. Winnipeg stays off the public city picker, and impact labels stay hidden until its locations and scoring are reviewed.
 
 ### Security
 
