@@ -505,7 +505,8 @@ export default function DashboardView({ motions, meetings = [], councillors = []
       // with the next newest motions instead of leaving an empty slot.
       .filter(m => !usedIds.has(m.id))
       .sort((a, b) => new Date(b.date) - new Date(a.date) || (b.significance ?? 0) - (a.significance ?? 0))
-      .slice(0, 3);
+      // Extra candidates so the cards below can skip repeat votes on one item.
+      .slice(0, 12);
   }, [primaryMotions, followedHighlights, highlights, wardHighlights, isYellowknife, isVictoria, isWinnipeg]);
 
   const homeMotionCards = useMemo(() => {
@@ -514,7 +515,15 @@ export default function DashboardView({ motions, meetings = [], councillors = []
       : [...wardHighlights, ...recentFallback];
     const usedIds = new Set(preferred.map(m => m.id));
     const fillers = [...recentFallback, ...wardHighlights].filter(m => !usedIds.has(m.id));
-    return [...preferred, ...fillers].slice(0, 3);
+    // A council often votes on the same item more than once (e.g. in
+    // committee, then at council); show each item only once.
+    const seenTitles = new Set();
+    return [...preferred, ...fillers].filter(m => {
+      const key = (m.title ?? '').trim().toLowerCase();
+      if (seenTitles.has(key)) return false;
+      seenTitles.add(key);
+      return true;
+    }).slice(0, 3);
   }, [highlights, wardHighlights, recentFallback]);
 
   const motionSectionLabel = (isYellowknife || isVictoria || isWinnipeg) ? 'Recent Decisions' : 'Most Notable';
@@ -690,20 +699,22 @@ export default function DashboardView({ motions, meetings = [], councillors = []
             <CivicCard
               {...(hasElectionPromo
                 ? { as: Link, to: '/election' }
-                : { as: 'a', href: jurisdiction.election?.officialUrl, target: '_blank', rel: 'noopener noreferrer' })}
+                : electionOver
+                  ? { as: Link, to: '/councillors' }
+                  : { as: 'a', href: jurisdiction.election?.officialUrl, target: '_blank', rel: 'noopener noreferrer' })}
               className="bg-gradient-to-br from-blue-50 to-indigo-50 border-blue-100 hover:border-blue-300"
             >
               <CivicPill className="bg-blue-100 text-blue-700">{electionOver ? 'Election result' : 'Election'}</CivicPill>
               <p className="text-xs font-semibold text-slate-800 group-hover:text-blue-700 transition-colors line-clamp-3 leading-snug">
                 {!hasElectionPromo
-                  ? `${jurisdiction.name}’s municipal election is coming up.`
+                  ? (electionOver ? `See ${jurisdiction.name}’s new council.` : `${jurisdiction.name}’s municipal election is coming up.`)
                   : electionOver
                     ? (isVancouver ? 'See Vancouver’s new council.' : 'See your ward’s new council.')
                     : (isVancouver ? 'Register to run before September 11.' : 'See your ward’s candidates before election day.')}
               </p>
               <div className="flex items-center justify-between mt-auto pt-2 border-t border-blue-100">
                 <span className="text-[9px] text-slate-500">{formatMotionDate(jurisdiction.election?.date)}</span>
-                <span className="text-[9px] font-semibold text-blue-700">{!hasElectionPromo ? 'Official info' : electionOver ? 'See council' : (isVancouver ? 'See details' : 'Get ready')}</span>
+                <span className="text-[9px] font-semibold text-blue-700">{electionOver ? 'See council' : !hasElectionPromo ? 'Official info' : (isVancouver ? 'See details' : 'Get ready')}</span>
               </div>
             </CivicCard>
             {homeMotionCards.map((m, i) => (
