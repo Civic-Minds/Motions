@@ -1,6 +1,7 @@
 import React, { useMemo, useState, useRef, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Calendar, Lock, FileText, ChevronRight, ChevronDown, SlidersHorizontal } from 'lucide-react';
+import { Calendar, Lock, FileText, ChevronRight, ChevronDown, SlidersHorizontal, Mic } from 'lucide-react';
+import { deputationWindow } from '../utils/deputation';
 import { cn } from '../lib/utils';
 import { committeeToSlug } from '../utils/slug';
 import { PageMeta } from './PageMeta';
@@ -305,6 +306,12 @@ export default function MeetingsListView({ meetings = [], jurisdiction = { name:
                           </span>
                           {!hasAgenda && (
                             <span className="text-[9px] text-slate-300 italic">Agenda pending</span>
+                          )}
+                          {deputationWindow(meeting, jurisdiction.id) && (
+                            <span className="flex items-center gap-1 text-[9px] font-bold text-emerald-700">
+                              <Mic className="w-2.5 h-2.5" />
+                              Open for speakers
+                            </span>
                           )}
                         </div>
                         <p className="text-sm font-semibold text-slate-800 group-hover:text-[#004a99] transition-colors truncate">

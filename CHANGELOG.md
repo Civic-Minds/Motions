@@ -8,6 +8,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ### Added
 
+- **See when you can still speak at a Toronto committee**: Upcoming committee meetings now flag the agenda items open to public speakers, with the usual registration deadline and the clerk's email, until that deadline passes.
 - **Winnipeg council votes, hidden until launch**: About 9,000 motions since September 2020 come from the City's official voting data, with the council elected in October 2026 and past members marked as former. Winnipeg stays off the public city picker, and impact labels stay hidden until its locations and scoring are reviewed.
 
 ### Security
@@ -22,6 +23,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ### Fixed
 
+- **Toronto's upcoming meetings were missing after the election**: Meetings for the new council term are now picked up from the City's meeting system as soon as they're scheduled, instead of waiting for the open-data calendar to catch up.
 - **Uploading one city's data can no longer overwrite Toronto's summary backup**: A single-city upload now sends only that city's cache files, so a local run can't replace the shared summary cache with a partial copy.
 - **Councils updated after the October 2026 elections**: Toronto, Vancouver, Victoria and Yellowknife now show their newly elected mayors and councillors, and departing members are marked as former. Toronto's roster now refreshes itself from the City's open data, so future elections won't need a manual update.
 - **Victoria and Yellowknife meetings no longer lose their motions when the City blocks minutes downloads**: A blocked meeting keeps its existing motion links, and a refresh where most downloads are blocked, or where data has gone stale, now stops before publishing.

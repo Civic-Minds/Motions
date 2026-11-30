@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
-import { ExternalLink, ChevronRight, Lock, FileText } from 'lucide-react';
+import { ExternalLink, ChevronRight, Lock, FileText, Mic } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { committeeToSlug } from '../utils/slug';
 import { PageMeta } from './PageMeta';
@@ -11,6 +11,7 @@ import CommitteeLink from './ui/CommitteeLink';
 import ShareButton from './ShareButton';
 import { trackGoogleEvent } from '../utils/googleAnalytics';
 import { formatFullDate } from '../utils/date';
+import { deputationWindow, itemAcceptsDeputations, formatDeadline } from '../utils/deputation';
 
 const PROCEDURAL_TITLES = /^(call to order|confirmation of minutes|declarations of interest|petitions|review of the order paper|introduction of committee reports|presentations, introductions|adjournment|questions of privilege|other business)/i;
 
@@ -34,6 +35,7 @@ export default function MeetingPage({ meetings, jurisdiction = { name: 'Toronto'
   const meetingPhrase = /meeting$/i.test(meeting.committee) ? meeting.committee : `${meeting.committee} meeting`;
   const agendaItems = useMemo(() => meeting?.agendaItems ?? [], [meeting?.agendaItems]);
   const hasAgenda = agendaItems.length > 0;
+  const speakWindow = deputationWindow(meeting, jurisdiction.id);
 
   const counts = useMemo(() => {
     const c = { all: agendaItems.length, substantive: 0, inCamera: 0, procedural: 0 };
@@ -162,7 +164,7 @@ export default function MeetingPage({ meetings, jurisdiction = { name: 'Toronto'
                         <p className="text-sm text-slate-800 leading-snug group-hover:text-[#004a99] transition-colors">
                           {item.title}
                         </p>
-                        {(item.wards || item.inCamera) && (
+                        {(item.wards || item.inCamera || (speakWindow && itemAcceptsDeputations(item))) && (
                           <div className="flex items-center gap-2 mt-1.5 flex-wrap">
                             {item.wards && item.wards !== 'null' && (
                               <span className="text-[11px] text-slate-500">
@@ -173,6 +175,12 @@ export default function MeetingPage({ meetings, jurisdiction = { name: 'Toronto'
                               <span className="flex items-center gap-1 text-[11px] text-amber-600 font-medium">
                                 <Lock className="w-2.5 h-2.5" />
                                 In camera
+                              </span>
+                            )}
+                            {speakWindow && itemAcceptsDeputations(item) && (
+                              <span className="flex items-center gap-1 text-[11px] text-emerald-700 font-medium">
+                                <Mic className="w-2.5 h-2.5" />
+                                Open for speakers
                               </span>
                             )}
                           </div>
@@ -216,6 +224,35 @@ export default function MeetingPage({ meetings, jurisdiction = { name: 'Toronto'
             <span className={cn("w-2 h-2 rounded-full shrink-0", hasAgenda ? "bg-emerald-400" : "bg-slate-300")} />
             {hasAgenda ? 'Agenda published' : 'Agenda pending'}
           </div>
+
+          {speakWindow && (
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3.5 space-y-2">
+              <p className="flex items-center gap-1.5 text-sm font-semibold text-emerald-800">
+                <Mic className="w-3.5 h-3.5" />
+                You can speak at this meeting
+              </p>
+              <p className="text-xs text-emerald-900 leading-relaxed">
+                Anyone can address the committee for up to 5 minutes on an agenda item. Register with the committee clerk, usually by <strong>{formatDeadline(speakWindow.deadline)}</strong> Open an item to use the City's Request to Speak form{speakWindow.email ? ', or email the clerk' : ''}.
+              </p>
+              {speakWindow.email && (
+                <a
+                  href={`mailto:${speakWindow.email}?subject=${encodeURIComponent(`Request to speak: ${meeting.meetingReference}`)}`}
+                  onClick={() => trackGoogleEvent('request_to_speak_click', { meeting_id: meetingRef, city: jurisdiction.id })}
+                  className="inline-block text-xs font-semibold text-emerald-800 underline underline-offset-2 hover:text-emerald-950"
+                >
+                  {speakWindow.email}
+                </a>
+              )}
+              <a
+                href="https://www.toronto.ca/city-government/council/council-committee-meetings/have-your-say/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block text-[11px] text-emerald-700 hover:text-emerald-900"
+              >
+                How speaking at committee works →
+              </a>
+            </div>
+          )}
 
           {/* Sources */}
           <SourcesCard

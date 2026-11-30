@@ -8,7 +8,10 @@
  * TMMIS API (secure.toronto.ca/council/api/) and stores agenda items.
  *
  * Usage:
- *   node scripts/fetch_meetings.js [--term=2022-2026]
+ *   node scripts/fetch_meetings.js [--term=2022-2026,2026-2030]
+ *
+ * The Open Data schedule CSV lags behind a new council term, so upcoming
+ * meetings TMMIS already lists are added straight from TMMIS.
  */
 
 import fetch from 'node-fetch';
@@ -42,19 +45,19 @@ const BROWSER_HEADERS = {
 // with a guessed id, or TMMIS's own council-term picker) and added here.
 const TERM_IDS = {
     '2022-2026': 8,
+    '2026-2030': 9,
 };
-const termArg = process.argv.find(a => a.startsWith('--term='))?.split('=')[1] || '2022-2026';
-const TERM_ID = TERM_IDS[termArg];
-if (!TERM_ID) {
-    console.error(`Unknown term "${termArg}". Known: ${Object.keys(TERM_IDS).join(', ')}. Add its TMMIS term ID to TERM_IDS in fetch_meetings.js.`);
+const TERMS = (process.argv.find(a => a.startsWith('--term='))?.split('=')[1] || '2022-2026,2026-2030').split(',');
+const unknownTerm = TERMS.find(term => !TERM_IDS[term]);
+if (unknownTerm) {
+    console.error(`Unknown term "${unknownTerm}". Known: ${Object.keys(TERM_IDS).join(', ')}. Add its TMMIS term ID to TERM_IDS in fetch_meetings.js.`);
     process.exit(1);
 }
 
-// Fetches all decision bodies for the term and returns a name→id map.
-// Names are normalised to lowercase for matching.
-async function fetchDecisionBodyIds() {
+// Fetches all decision bodies for a term and returns a name→id map.
+async function fetchDecisionBodyIds(termId) {
     const res = await fetch(
-        `${TMMIS_BASE}/multiple/decisionbody-list.json?termId=${TERM_ID}`,
+        `${TMMIS_BASE}/multiple/decisionbody-list.json?termId=${termId}`,
         { headers: BROWSER_HEADERS }
     );
     if (!res.ok) throw new Error(`decision-body-list HTTP ${res.status}`);
@@ -124,27 +127,51 @@ async function tmmisGet(path) {
     return res.json();
 }
 
+// TMMIS meeting lists per decision body, fetched once per run.
+const bodyMeetingsCache = new Map();
+async function getBodyMeetings(decisionBodyId) {
+    if (!bodyMeetingsCache.has(decisionBodyId)) {
+        const data = await tmmisGet(`/multiple/meeting.json?decisionBodyId=${decisionBodyId}`);
+        bodyMeetingsCache.set(decisionBodyId, data?.Records ?? []);
+    }
+    return bodyMeetingsCache.get(decisionBodyId);
+}
+
 // Returns { meetingId, meetingReference } for a given committee + meetingNumber, or null
 async function getMeetingMeta(decisionBodyId, meetingNumber) {
-    const data = await tmmisGet(`/multiple/meeting.json?decisionBodyId=${decisionBodyId}`);
-    const match = data?.Records?.find(r => r.meetingNumber === meetingNumber);
+    const match = (await getBodyMeetings(decisionBodyId)).find(r => r.meetingNumber === meetingNumber);
     if (!match) return null;
     return { meetingId: match.meetingId, meetingReference: match.meetingReference };
 }
 
-// Returns agenda items for a meetingId, or []
-async function getAgendaItems(meetingId) {
-    const data = await tmmisGet(`/individual/meeting/${meetingId}.json`);
-    const items = data?.Record?.sections?.flatMap(s => s.agendaItems ?? []) ?? [];
+function torontoDate(ms) {
+    return new Date(ms).toLocaleDateString('en-CA', { timeZone: 'America/Toronto' });
+}
 
-    return items
-        .map(i => ({
+function torontoTime(ms) {
+    return new Date(ms).toLocaleTimeString('en-US', { timeZone: 'America/Toronto', hour: '2-digit', minute: '2-digit' });
+}
+
+// Returns { items, email, startTime, endTime, location } for a meetingId.
+async function getMeetingDetail(meetingId) {
+    const data = await tmmisGet(`/individual/meeting/${meetingId}.json`);
+    const record = data?.Record;
+    const items = record?.sections?.flatMap(s => s.agendaItems ?? []) ?? [];
+    const when = record?.meeting?.earliestMeetingLocationDate;
+
+    return {
+        email: record?.meeting?.email || record?.meeting?.decisionBody?.email || null,
+        startTime: when?.startTime ? torontoTime(when.startTime) : '',
+        endTime: when?.endTime ? torontoTime(when.endTime) : '',
+        location: when?.location?.locationName ? cleanLocation(when.location.locationName) : '',
+        items: items.map(i => ({
             reference: `${i.nativeTermYear}.${i.referenceNumber}`,
             title: i.agendaItemTitle,
             wards: i.wards || null,
             inCamera: i.inCamera === 'Y',
             url: `https://secure.toronto.ca/council/agenda-item.do?item=${i.nativeTermYear}.${i.referenceNumber}`,
-        }));
+        })),
+    };
 }
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
@@ -165,8 +192,9 @@ async function main() {
     }
 
     // ── Decision bodies ───────────────────────────────────────────────────────
-    console.log('\n🏛  Fetching TMMIS decision body list...');
-    const decisionBodyIds = await fetchDecisionBodyIds();
+    console.log('\n🏛  Fetching TMMIS decision body lists...');
+    const bodyIdsByTerm = {};
+    for (const term of TERMS) bodyIdsByTerm[term] = await fetchDecisionBodyIds(TERM_IDS[term]);
 
     // ── CSV download ──────────────────────────────────────────────────────────
     console.log('\n📥 Downloading meeting schedule CSV...');
@@ -188,6 +216,8 @@ async function main() {
     const meetings = [];
 
     for (const row of rows) {
+        const term = row['Term'] || '';
+        if (!bodyIdsByTerm[term]) continue;
         const committee = row['Committee'] || '';
         // Include any committee that exists in TMMIS (covers all boards/committees)
         if (!committee) continue;
@@ -208,8 +238,37 @@ async function main() {
             location: cleanLocation(row['Location'] || ''),
             meetingNumber: parseInt(row['MTG #']) || null,
             isCouncil: committee === 'City Council',
+            term,
         });
     }
+
+    // ── Upcoming meetings TMMIS lists but the CSV doesn't yet ────────────────
+    const listed = new Set(meetings.map(m => `${m.term}|${m.committee}|${m.meetingNumber}`));
+    let added = 0;
+    for (const term of TERMS) {
+        for (const [committee, decisionBodyId] of Object.entries(bodyIdsByTerm[term])) {
+            for (const r of await getBodyMeetings(decisionBodyId)) {
+                const dateStr = r.meetingDate ? torontoDate(r.meetingDate) : '';
+                if (!dateStr || dateStr < todayStr || new Date(dateStr + 'T12:00:00') > cutoff) continue;
+                if (listed.has(`${term}|${committee}|${r.meetingNumber}`)) continue;
+                listed.add(`${term}|${committee}|${r.meetingNumber}`);
+                meetings.push({
+                    committee,
+                    date: dateStr,
+                    displayDate: formatDisplayDate(dateStr),
+                    startTime: '',
+                    endTime: '',
+                    location: '',
+                    meetingNumber: r.meetingNumber,
+                    isCouncil: committee === 'City Council',
+                    term,
+                });
+                added++;
+            }
+            await new Promise(r => setTimeout(r, 200));
+        }
+    }
+    if (added) console.log(`   Added ${added} upcoming meetings listed in TMMIS but not yet in the CSV`);
 
     meetings.sort((a, b) => {
         const dateDiff = a.date.localeCompare(b.date);
@@ -222,7 +281,7 @@ async function main() {
     console.log(`\n📋 Fetching agendas for ${meetings.length} meetings (past ${LOOKBACK_DAYS}d → next ${LOOKAHEAD_DAYS}d)...`);
 
     for (const meeting of meetings) {
-        const decisionBodyId = decisionBodyIds[meeting.committee];
+        const decisionBodyId = bodyIdsByTerm[meeting.term]?.[meeting.committee];
         if (!decisionBodyId || !meeting.meetingNumber) continue;
 
         // Try to find an existing record we can reuse
@@ -235,6 +294,7 @@ async function main() {
             meeting.meetingId        = prior.meetingId;
             meeting.meetingReference = prior.meetingReference;
             meeting.agendaItems      = prior.agendaItems;
+            if (prior.email) meeting.email = prior.email;
             meeting.sourceUrl        = `https://secure.toronto.ca/council/#/committees/${decisionBodyId}/${prior.meetingId}`;
             process.stdout.write(`   ${meeting.committee} #${meeting.meetingNumber} [cached ${prior.agendaItems.length} items]\n`);
             continue;
@@ -254,13 +314,18 @@ async function main() {
             const refPrior = existingByKey[refKey];
             if (refPrior?.agendaItems?.length > 0 && meeting.date < todayStr) {
                 meeting.agendaItems = refPrior.agendaItems;
+                if (refPrior.email) meeting.email = refPrior.email;
                 console.log(`[cached ${refPrior.agendaItems.length} items]`);
                 continue;
             }
 
-            const items = await getAgendaItems(meta.meetingId);
-            meeting.agendaItems = items;
-            console.log(`${items.length} items`);
+            const detail = await getMeetingDetail(meta.meetingId);
+            meeting.agendaItems = detail.items;
+            if (detail.email) meeting.email = detail.email;
+            if (!meeting.startTime) meeting.startTime = detail.startTime;
+            if (!meeting.endTime) meeting.endTime = detail.endTime;
+            if (!meeting.location) meeting.location = detail.location;
+            console.log(`${detail.items.length} items`);
         } catch (err) {
             console.log(`✗ ${err.message}`);
         }
@@ -268,6 +333,9 @@ async function main() {
         // Be polite
         await new Promise(r => setTimeout(r, 500));
     }
+
+    meetings.forEach(m => { delete m.term; });
+    meetings.sort((a, b) => a.date.localeCompare(b.date) || a.startTime.localeCompare(b.startTime));
 
     fs.mkdirSync(path.dirname(DATA_PATH), { recursive: true });
     fs.writeFileSync(DATA_PATH, JSON.stringify(meetings, null, 2));

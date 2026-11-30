@@ -139,7 +139,7 @@ jobs:
 
       - name: Fetch meeting schedule
         if: inputs.source_only != true
-        run: node scripts/fetch_meetings.js --term=2022-2026
+        run: node scripts/fetch_meetings.js --term=2022-2026,2026-2030
 
       - name: Install Playwright browser
         if: inputs.source_only != true
