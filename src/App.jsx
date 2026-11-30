@@ -530,6 +530,13 @@ export default function App() {
   }
 
   const requestedCity = window.location.pathname.split('/').filter(Boolean)[0];
+  // Links from before city prefixes (e.g. /wards, /motions/123) belong to
+  // Toronto; without a city in the path the router would render a blank page.
+  if (getJurisdiction(requestedCity).id !== requestedCity) {
+    const { pathname, search, hash } = window.location;
+    window.location.replace(`/toronto${pathname}${search}${hash}`);
+    return null;
+  }
   const requestedJurisdiction = getJurisdiction(requestedCity);
   if (!isJurisdictionPublic(requestedJurisdiction)) {
     window.location.replace('/');
