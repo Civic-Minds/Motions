@@ -23,6 +23,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ### Fixed
 
+- **Meeting names were cut off on phones**: Long committee names in the meetings list now wrap to a second line instead of ending in "…".
 - **Toronto's election page scrolled sideways on phones**: The Share button pushed past the screen edge; the section header now wraps instead.
 - **Old links without a city showed a blank page**: Links like `/wards` or `/motions/…` from before city pages existed now open the Toronto page, and the map's "wards" link no longer lands on a blank page.
 - **A broken meeting link showed a blank page**: Opening a meeting that doesn't exist now says "Meeting not found" instead of crashing.

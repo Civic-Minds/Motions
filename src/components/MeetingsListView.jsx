@@ -314,7 +314,7 @@ export default function MeetingsListView({ meetings = [], jurisdiction = { name:
                             </span>
                           )}
                         </div>
-                        <p className="text-sm font-semibold text-slate-800 group-hover:text-[#004a99] transition-colors truncate">
+                        <p className="text-sm font-semibold leading-snug text-slate-800 group-hover:text-[#004a99] transition-colors line-clamp-2">
                           {meeting.committee}
                         </p>
                         <div className="flex items-center gap-3 mt-0.5 flex-wrap">
