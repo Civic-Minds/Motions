@@ -23,6 +23,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ### Fixed
 
+- **A broken meeting link showed a blank page**: Opening a meeting that doesn't exist now says "Meeting not found" instead of crashing.
 - **Toronto's upcoming meetings were missing after the election**: Meetings for the new council term are now picked up from the City's meeting system as soon as they're scheduled, instead of waiting for the open-data calendar to catch up.
 - **Uploading one city's data can no longer overwrite Toronto's summary backup**: A single-city upload now sends only that city's cache files, so a local run can't replace the shared summary cache with a partial copy.
 - **Councils updated after the October 2026 elections**: Toronto, Vancouver, Victoria and Yellowknife now show their newly elected mayors and councillors, and departing members are marked as former. Toronto's roster now refreshes itself from the City's open data, so future elections won't need a manual update.
