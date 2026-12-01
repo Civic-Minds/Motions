@@ -27,6 +27,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ### Fixed
 
+- **Yellowknife shows its upcoming meetings**: Scheduled Yellowknife meetings for the next three months now appear on the meetings page, and any city with nothing scheduled opens on past meetings instead of an empty list.
 - **Victoria and Yellowknife said their election was still coming up**: After election day the homepage card now points to the new council.
 - **The same decision could fill two homepage cards**: When council votes on one item more than once, the homepage now shows it once and fills the slot with the next decision.
 - **Meeting names were cut off on phones**: Long committee names in the meetings list now wrap to a second line instead of ending in "…".

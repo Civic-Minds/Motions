@@ -56,7 +56,7 @@ export default function MeetingsListView({ meetings = [], jurisdiction = { name:
   const [searchParams] = useSearchParams();
   const urlCommittee = searchParams.get('committee');
 
-  const [timeFilter, setTimeFilter]           = useState('upcoming');
+  const [pickedTime, setTimeFilter]           = useState(null);
   const [typeFilter, setTypeFilter]           = useState('all');
   const [committeeSelect, setCommitteeSelect] = useState(urlCommittee ?? 'all');
   const [agendaFilter, setAgendaFilter]       = useState(false);
@@ -78,6 +78,8 @@ export default function MeetingsListView({ meetings = [], jurisdiction = { name:
 
   const upcoming = useMemo(() => sorted.filter(m => m.date >= TODAY), [sorted]);
   const past     = useMemo(() => sorted.filter(m => m.date <  TODAY).reverse(), [sorted]);
+  // Open on Upcoming unless a city has none scheduled; then show Past.
+  const timeFilter = pickedTime ?? (upcoming.length === 0 && past.length > 0 ? 'past' : 'upcoming');
   const byTime   = timeFilter === 'upcoming' ? upcoming : past;
 
   // Unique committee names for dropdown

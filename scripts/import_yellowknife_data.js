@@ -51,6 +51,9 @@ const DATA_DIR = path.join(process.cwd(), 'public/data/yellowknife');
 const fromArg = process.argv.find(arg => arg.startsWith('--from='));
 const FROM_DATE = fromArg?.slice('--from='.length) ?? '2022-10-18';
 const TO_DATE = new Date().toISOString().slice(0, 10);
+// Also list scheduled meetings for the next ~3 months so the site's
+// "Upcoming" tab isn't empty; they have no minutes yet, so nothing is parsed.
+const CALENDAR_TO_DATE = new Date(Date.now() + 90 * 86_400_000).toISOString().slice(0, 10);
 const PDF_REQUEST_GAP_MS = 1200;
 const PDF_RETRY_LIMIT = 5;
 let lastPdfRequestAt = 0;
@@ -277,7 +280,7 @@ function dateWindows(fromDate, toDate) {
 
 async function main() {
   const calendarMeetings = [];
-  for (const [startDate, endDate] of dateWindows(FROM_DATE, TO_DATE)) {
+  for (const [startDate, endDate] of dateWindows(FROM_DATE, CALENDAR_TO_DATE)) {
     const response = await fetch(CALENDAR_API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -300,7 +303,7 @@ async function main() {
 
   for (const item of [...new Map(calendarMeetings.map(meeting => [meeting.ID, meeting])).values()]) {
     const date = item.StartDate?.slice(0, 10).replaceAll('/', '-');
-    if (!date || date < FROM_DATE || date > TO_DATE) continue;
+    if (!date || date < FROM_DATE || date > CALENDAR_TO_DATE) continue;
     const committee = decodeHtml(item.MeetingName);
     const meetingId = item.ID;
     // meetingId is a full eSCRIBE GUID (e.g. "a46df837-b515-..."); the city
@@ -323,7 +326,7 @@ async function main() {
     const agendaLink = documents.find(link => /agenda/i.test(`${link.type} ${link.label}`));
     const meeting = { date, startTime: item.StartDate.slice(11, 16).replace(':', ''), committee, meetingId, meetingNumber: meetingId, meetingReference, isCouncil: /council/i.test(committee), sourceUrl: detailUrl, agendaUrl: agendaLink?.href ?? null, minutesUrl: minutesLink?.href ?? null, agendaItems: [] };
     fetchedMeetingIds.add(meetingId);
-    if (minutesLink) {
+    if (minutesLink && date <= TO_DATE) {
       let parsed;
       if (htmlMinutesLink) {
         const html = await readHtml(htmlMinutesLink.href);
@@ -366,7 +369,9 @@ async function main() {
         .replace(/\s+DM#\d+.*$/i, ''),
     }))
     .sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
-  const mergedMeetings = [...existingMeetings.filter(meeting => !fetchedMeetingIds.has(meeting.meetingId)), ...meetings]
+  // Future meetings come fresh from the calendar each run, so drop stored ones
+  // the City has since removed or rescheduled.
+  const mergedMeetings = [...existingMeetings.filter(meeting => !fetchedMeetingIds.has(meeting.meetingId) && meeting.date <= TO_DATE), ...meetings]
     .sort((a, b) => a.date.localeCompare(b.date) || a.committee.localeCompare(b.committee));
   fs.mkdirSync(DATA_DIR, { recursive: true });
   fs.writeFileSync(path.join(DATA_DIR, 'motions.json'), JSON.stringify(mergedMotions, null, 2));
