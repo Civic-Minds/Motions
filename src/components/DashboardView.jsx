@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useReducer, lazy, Suspense } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { AlertCircle, X, Search, Star, Calendar, Vote } from 'lucide-react';
+import { AlertCircle, X, Search, Star, Calendar, Vote, Mic } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { getCommittee, TOPIC_LIGHT, TOPIC_DOT, TOPICS, WARD_COUNCILLORS } from '../constants/data';
 import { getCurrentMembers } from '../utils/analytics';
@@ -10,6 +10,7 @@ import { fetchWardBoundaries, motionBelongsToWard } from '../utils/ward';
 import { formatMotionDate } from '../utils/date';
 import { isOnOrAfter } from '../utils/electionDate';
 import { useAppContext } from '../contexts/AppContext';
+import { deputationWindow, formatDeadline, itemAcceptsDeputations } from '../utils/deputation';
 import YourWardCard from './YourWardCard';
 import MotionCardItem from './MotionCardItem';
 import FilterSidebar from './FilterSidebar';
@@ -426,6 +427,15 @@ export default function DashboardView({ motions, meetings = [], councillors = []
   const [visibleCount, setVisibleCount] = useState(() => isMobileViewport() ? 10 : 20);
   const [wardGeoData, setWardGeoData] = useState(null);
 
+  // Soonest upcoming meeting of a followed committee that still takes speakers.
+  const followedSpeakerMeeting = useMemo(() => {
+    if (!isToronto || followedCommittees.length === 0) return null;
+    return meetings
+      .filter(m => followedCommittees.includes(m.committee))
+      .map(m => ({ meeting: m, window: deputationWindow(m, jurisdiction.id) }))
+      .filter(entry => entry.window)
+      .sort((a, b) => a.window.deadline - b.window.deadline)[0] ?? null;
+  }, [isToronto, followedCommittees, meetings, jurisdiction.id]);
   const savedWardId = useMemo(() => isToronto ? getWardId() : null, [isToronto]);
   const wardFilter = searchParams.get('ward');
   const savedCouncillor = savedWardId ? WARD_COUNCILLORS[savedWardId] : null;
@@ -618,7 +628,32 @@ export default function DashboardView({ motions, meetings = [], councillors = []
       <div className="grid grid-cols-2 lg:grid-cols-[200px_1fr_220px] gap-3 items-stretch overflow-hidden">
 
         {/* 1. Left Col: Your Following or Your Ward (ONE Card) */}
-        {followedHighlights.length > 0 ? (() => {
+        {followedSpeakerMeeting ? (() => {
+          const { meeting, window } = followedSpeakerMeeting;
+          const openItems = meeting.agendaItems.filter(itemAcceptsDeputations).length;
+          return (
+            <div className="flex flex-col gap-1.5 min-w-0">
+              <div className="flex items-center justify-between px-1">
+                <p className="text-xs lg:text-[10px] font-bold text-slate-500 uppercase tracking-wide">Your Following</p>
+                <Mic className="w-3 h-3 text-emerald-600 shrink-0" />
+              </div>
+              <CivicCard
+                as={Link}
+                to={meeting.meetingReference ? `/meetings/${meeting.meetingReference}` : '/meetings'}
+                className="flex-1 animate-fade-in-scale bg-gradient-to-br from-emerald-50 to-green-50 border-emerald-200 hover:border-emerald-400"
+              >
+                <CivicPill className="bg-emerald-100 text-emerald-800">Open for speakers</CivicPill>
+                <p className="text-xs font-semibold text-slate-800 group-hover:text-emerald-800 transition-colors line-clamp-3 leading-snug flex-1">
+                  You can speak at {meeting.committee} on {openItems} {openItems === 1 ? 'item' : 'items'}.
+                </p>
+                <div className="flex items-center justify-between gap-1 mt-auto pt-2 border-t border-emerald-100">
+                  <span className="text-[9px] text-slate-600">Sign up by {formatDeadline(window.deadline)}</span>
+                  <span className="shrink-0 whitespace-nowrap text-[9px] font-semibold text-emerald-800">See items</span>
+                </div>
+              </CivicCard>
+            </div>
+          );
+        })() : followedHighlights.length > 0 ? (() => {
           const m = followedHighlights[0];
           return (
             <div className="flex flex-col gap-1.5 min-w-0">
