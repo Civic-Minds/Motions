@@ -180,10 +180,16 @@ function formatDate(dateStr) {
 // 2026-2030 on the full reference ("2027.CC1.2") is kept to stay unique.
 const KEEP_YEAR_PREFIX_FROM_TERM = '2026-2030';
 let keepYearPrefix = false;
+// 2018-2022 only: item numbers also used in 2022-2026 keep their prefix.
+let reusedItemNumbers = null;
+const MEETING_DATES_2018_PATH = path.join(process.cwd(), 'scripts/data/toronto_2018_2022_meeting_dates.json');
 
 function formatId(agendaItemNum) {
     const parts = agendaItemNum.split('.');
-    if (!keepYearPrefix && parts.length >= 2 && /^\d{4}$/.test(parts[0])) return parts.slice(1).join('.');
+    if (!keepYearPrefix && parts.length >= 2 && /^\d{4}$/.test(parts[0])) {
+        const stripped = parts.slice(1).join('.');
+        if (!reusedItemNumbers?.has(stripped)) return stripped;
+    }
     return agendaItemNum;
 }
 
@@ -285,6 +291,29 @@ async function main() {
     console.log('🔍 Parsing CSV...');
     const rows = parseCSV(text);
     console.log(`   ${rows.length.toLocaleString()} vote records`);
+
+    if (termArg === '2018-2022') {
+        // The City's 2018-2022 file leaves Date/Time blank on most rows; use
+        // the meeting date from TMMIS (build_toronto_2018_meeting_dates.js).
+        // Bills, member motions, etc. (2019.MM3) sit inside council meeting CC3.
+        const meetingDates = JSON.parse(fs.readFileSync(MEETING_DATES_2018_PATH, 'utf8'));
+        let filled = 0;
+        for (const row of rows) {
+            if (row['Date/Time']) continue;
+            const meeting = (row['Agenda Item #'] || '').match(/^(\d{4})\.([A-Z]+)(\d+)\./);
+            if (!meeting) continue;
+            const date = meetingDates[`${meeting[1]}.${meeting[2]}${meeting[3]}`] ?? meetingDates[`${meeting[1]}.CC${meeting[3]}`];
+            if (date) { row['Date/Time'] = date; filled++; }
+        }
+        console.log(`   Filled ${filled.toLocaleString()} blank dates from TMMIS meeting dates`);
+
+        // Item numbers restart each term. Where a 2018-2022 number is reused in
+        // 2022-2026, keep the year prefix ("2019.CC1.2") so the two don't
+        // overwrite each other; other 2018-2022 IDs stay as they are in URLs.
+        const nextTermText = await (await fetch(TERM_URLS['2022-2026'])).text();
+        reusedItemNumbers = new Set(parseCSV(nextTermText).map(row => formatId(row['Agenda Item #'] || '')));
+        console.log(`   ${reusedItemNumbers.size.toLocaleString()} item numbers in use by 2022-2026`);
+    }
 
     // Track which agenda items reached City Council (final binding vote)
     const councilItemKeys = new Set(
@@ -513,7 +542,12 @@ const summariesCache = fs.existsSync(CACHE_PATH)
     if (MERGE_EXISTING && fs.existsSync(DATA_PATH)) {
         const importedIds = new Set(motions.map(motion => motion.id));
         const existing = JSON.parse(fs.readFileSync(DATA_PATH, 'utf8'));
-        const retained = existing.filter(motion => !importedIds.has(motion.id));
+        // 2018-2022 items whose number was reused in 2022-2026 now carry a year
+        // prefix; drop their older copies stored under the bare ID. Those copies
+        // have no date (the City's file left it blank), unlike 2022-2026 motions.
+        const reprefixed = new Set([...importedIds].filter(id => /^\d{4}\./.test(id)).map(id => id.replace(/^\d{4}\./, '')));
+        const retained = existing.filter(motion => !importedIds.has(motion.id)
+            && !(termArg === '2018-2022' && reprefixed.has(motion.id) && !motion.date));
         motions.push(...retained);
         console.log(`   Preserved ${retained.length.toLocaleString()} existing motions from other terms`);
     }
