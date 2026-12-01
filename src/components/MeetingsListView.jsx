@@ -81,6 +81,7 @@ export default function MeetingsListView({ meetings = [], jurisdiction = { name:
   // Open on Upcoming unless a city has none scheduled; then show Past.
   const timeFilter = pickedTime ?? (upcoming.length === 0 && past.length > 0 ? 'past' : 'upcoming');
   const byTime   = timeFilter === 'upcoming' ? upcoming : past;
+  const openForSpeakers = useMemo(() => upcoming.filter(m => deputationWindow(m, jurisdiction.id)).length, [upcoming, jurisdiction.id]);
 
   // Unique committee names for dropdown
   const committeeNames = useMemo(() => {
@@ -143,7 +144,14 @@ export default function MeetingsListView({ meetings = [], jurisdiction = { name:
           <h1 className="text-xl font-bold text-slate-900">Meetings</h1>
           <p className="text-xs text-slate-500 mt-0.5">{jurisdiction.name} City Council &amp; committees</p>
         </div>
-        <Calendar className="w-5 h-5 text-slate-300" />
+        {openForSpeakers > 0 ? (
+          <Link to="/speak" className="flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-[11px] font-semibold text-emerald-800 hover:border-emerald-400">
+            <Mic className="w-3 h-3" />
+            {openForSpeakers} open for speakers
+          </Link>
+        ) : (
+          <Calendar className="w-5 h-5 text-slate-300" />
+        )}
       </div>
 
       {/* Single filter row */}

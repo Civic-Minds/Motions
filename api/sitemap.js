@@ -37,6 +37,7 @@ export default async function handler(request, response) {
       paths.add('/toronto/councillor-voting-records');
     }
     if (hasWards) {
+      paths.add(`/${city}/speak`);
       paths.add(`/${city}/wards`);
       for (let ward = 1; ward <= 25; ward++) paths.add(`/${city}/wards/${ward}`);
     }

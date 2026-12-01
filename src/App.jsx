@@ -27,6 +27,7 @@ const BudgetTranslator  = lazy(() => import('./components/BudgetTranslator'));
 const CommitteesView    = lazy(() => import('./components/CommitteesView'));
 const MeetingPage       = lazy(() => import('./components/MeetingPage'));
 const MeetingsListView  = lazy(() => import('./components/MeetingsListView'));
+const SpeakUpPage       = lazy(() => import('./components/SpeakUpPage'));
 const GlobalSearch      = lazy(() => import('./components/GlobalSearch'));
 const ElectionView      = lazy(() => import('./components/ElectionView'));
 const DataPage          = lazy(() => import('./components/DataPage'));
@@ -372,6 +373,7 @@ function AppShell() {
           <Route path="/councillors/:slug/vs/:slug2" element={<CouncillorList motions={motions} councillors={councillors} />} />
           <Route path="/map" element={<MotionsMap jurisdiction={jurisdiction} motions={motions} />} />
           {jurisdiction.id === 'toronto' && <><Route path="/wards" element={<WardGrid motions={motions} />} /><Route path="/wards/:wardId" element={<WardGrid motions={motions} />} /></>}
+          {jurisdiction.id === 'toronto' && <Route path="/speak" element={<SpeakUpPage meetings={meetings} jurisdiction={jurisdiction} />} />}
           <Route path="/committees" element={<CommitteesView motions={motions} meetings={meetings} />} />
           <Route path="/committees/:committeeSlug" element={<CommitteesView motions={motions} meetings={meetings} />} />
           <Route path="/meetings" element={<MeetingsListView meetings={meetings} jurisdiction={jurisdiction} />} />

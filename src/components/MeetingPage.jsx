@@ -251,6 +251,9 @@ export default function MeetingPage({ meetings, jurisdiction = { name: 'Toronto'
               >
                 How speaking at committee works →
               </a>
+              <Link to="/speak" className="block text-[11px] text-emerald-700 hover:text-emerald-900">
+                All meetings open for speakers →
+              </Link>
             </div>
           )}
 
