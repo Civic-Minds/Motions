@@ -109,9 +109,13 @@ jobs:
         if: inputs.include_archive == true && inputs.summary_only != true && inputs.location_only != true
         run: node scripts/import_open_data.js --term=2018-2022 --merge
 
-      - name: Run current-term data import
+      - name: Run 2022-2026 term data import
         if: inputs.summary_only != true && inputs.location_only != true
         run: node scripts/import_open_data.js --term=2022-2026 --merge
+
+      - name: Run new-term data import
+        if: inputs.summary_only != true && inputs.location_only != true
+        run: node scripts/import_open_data.js --term=2026-2030 --merge
 
       - name: Apply Toronto historical summaries
         if: inputs.summary_only == true

@@ -8,6 +8,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ### Added
 
+- **Votes from Toronto's new council**: Votes from the council elected in October 2026 now import as the City publishes them, starting with its first meeting on November 19, and councillor profiles count the new term in their years of service.
 - **Followed committees flag when you can speak**: If you follow a Toronto committee, your homepage shows when its next meeting is open for public speakers, how many items you can speak on, and the sign-up deadline.
 - **Yellowknife is live**: Council votes from Yellowknife, with the council elected in October 2026 and a plain-language summary of every motion, are now on the public city picker and in search results.
 - **See when you can still speak at a Toronto committee**: Upcoming committee meetings now flag the agenda items open to public speakers, with the usual registration deadline and the clerk's email, until that deadline passes.

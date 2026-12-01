@@ -16,7 +16,7 @@
  * Usage:
  *   node scripts/import_open_data.js [--term=2022-2026] [--merge]
  *
- * Terms: 2022-2026 (default), 2018-2022, 2014-2018, 2010-2014, 2006-2010
+ * Terms: 2022-2026 (default), 2026-2030, 2018-2022, 2014-2018, 2010-2014, 2006-2010
  */
 
 import fetch from 'node-fetch';
@@ -31,6 +31,7 @@ const DATA_PATH = path.join(process.cwd(), 'public/data/motions.json');
 const MERGE_EXISTING = process.argv.includes('--merge');
 
 const TERM_URLS = {
+    '2026-2030': 'https://ckan0.cf.opendata.inter.prod-toronto.ca/dataset/7f5232d6-0d2a-4f95-864a-417cbf341cc4/resource/f3177e43-eb5a-43f1-99e3-e252774634cd/download/member-voting-record-2026-2030.csv',
     '2022-2026': 'https://ckan0.cf.opendata.inter.prod-toronto.ca/dataset/7f5232d6-0d2a-4f95-864a-417cbf341cc4/resource/c4feb78c-c867-42a9-b803-7c6d859df969/download/member-voting-record-2022-2026.csv',
     '2018-2022': 'https://ckan0.cf.opendata.inter.prod-toronto.ca/dataset/7f5232d6-0d2a-4f95-864a-417cbf341cc4/resource/373390e9-af88-4b58-a6a4-6863e3606a4b/download/member-voting-record-2018-2022.csv',
     '2014-2018': 'https://ckan0.cf.opendata.inter.prod-toronto.ca/dataset/7f5232d6-0d2a-4f95-864a-417cbf341cc4/resource/11d89d61-24c3-4241-8194-04b22098745e/download/member-voting-record-2014-2018.csv',
@@ -174,9 +175,15 @@ function formatDate(dateStr) {
     });
 }
 
+// Terms up to 2022-2026 drop the year prefix ("2026.CC43.1" -> "CC43.1"); those
+// IDs are already in live URLs. Item numbers restart each term, so from
+// 2026-2030 on the full reference ("2027.CC1.2") is kept to stay unique.
+const KEEP_YEAR_PREFIX_FROM_TERM = '2026-2030';
+let keepYearPrefix = false;
+
 function formatId(agendaItemNum) {
     const parts = agendaItemNum.split('.');
-    if (parts.length >= 2 && /^\d{4}$/.test(parts[0])) return parts.slice(1).join('.');
+    if (!keepYearPrefix && parts.length >= 2 && /^\d{4}$/.test(parts[0])) return parts.slice(1).join('.');
     return agendaItemNum;
 }
 
@@ -264,6 +271,7 @@ function normalizeVotes(councillorVotes) {
 async function main() {
     const termArg = process.argv.find(a => a.startsWith('--term='))?.split('=')[1] || '2022-2026';
     const url = TERM_URLS[termArg];
+    keepYearPrefix = termArg >= KEEP_YEAR_PREFIX_FROM_TERM;
     if (!url) {
         console.error(`Unknown term "${termArg}". Valid: ${Object.keys(TERM_URLS).join(', ')}`);
         process.exit(1);

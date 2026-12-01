@@ -231,7 +231,7 @@ export const COMMITTEE_NAMES = {
 };
 
 export function getCommittee(motionId) {
-  const code = motionId?.split('.')[0].replace(/\d/g, '') ?? '';
+  const code = motionId?.replace(/^\d{4}\./, '').split('.')[0].replace(/\d/g, '') ?? '';
   return COMMITTEE_NAMES[code] ?? code;
 }
 
