@@ -2,7 +2,7 @@ const BLOB_BASE = 'https://qcbqayy3ivvb6sia.public.blob.vercel-storage.com';
 const SITE_URL = 'https://motions.watch';
 // Mirrors the `public` flag in src/constants/jurisdictions.js — this is a
 // plain Node function, not Vite, so it can't import that module's DEV check.
-const PUBLIC_CITY_IDS = new Set(['toronto', 'vancouver']);
+const PUBLIC_CITY_IDS = new Set(['toronto', 'vancouver', 'yellowknife']);
 
 function escapeXml(value) {
   return String(value).replace(/[<>&'"]/g, char => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[char]));

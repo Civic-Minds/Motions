@@ -8,6 +8,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ### Added
 
+- **Yellowknife is live**: Council votes from Yellowknife, with the council elected in October 2026 and a plain-language summary of every motion, are now on the public city picker and in search results.
 - **See when you can still speak at a Toronto committee**: Upcoming committee meetings now flag the agenda items open to public speakers, with the usual registration deadline and the clerk's email, until that deadline passes.
 - **Winnipeg council votes, hidden until launch**: About 9,000 motions since September 2020 come from the City's official voting data, with the council elected in October 2026 and past members marked as former. The data refreshes itself on a schedule like the other cities, Winnipeg stays off the public city picker, and impact labels stay hidden until its locations and scoring are reviewed.
 
