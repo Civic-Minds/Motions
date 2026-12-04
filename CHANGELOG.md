@@ -29,6 +29,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ### Fixed
 
+- **Last missing 2019 Toronto summary**: The May 2019 motion on defending the 26 Carey Road appeal now has its plain-language summary.
 - **Older Toronto votes no longer mixed up with newer ones**: The City reuses agenda item numbers each council term, so about 180 votes from 2018-2022 had been replaced by same-numbered 2022 items, and a few 2022 motions showed a 2018 summary. Both terms now keep their own records, and 1,290 older votes that had no date now show their meeting date.
 - **Yellowknife shows its upcoming meetings**: Scheduled Yellowknife meetings for the next three months now appear on the meetings page, and any city with nothing scheduled opens on past meetings instead of an empty list.
 - **Victoria and Yellowknife said their election was still coming up**: After election day the homepage card now points to the new council.
