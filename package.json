@@ -22,9 +22,9 @@
     "optimize:images": "node scripts/optimize_councillor_photos.js"
   },
   "dependencies": {
-    "@google/genai": "^3.6.1",
+    "@google/genai": "^3.7.0",
     "@tailwindcss/vite": "^4.3.5",
-    "@turf/union": "^7.4.0",
+    "@turf/union": "^7.5.1",
     "@vercel/analytics": "^2.0.1",
     "@vercel/blob": "^2.9.0",
     "@vercel/speed-insights": "^2.1.1",
@@ -32,15 +32,15 @@
     "clsx": "^2.1.1",
     "fuse.js": "^7.5.0",
     "leaflet": "^1.9.4",
-    "lucide-react": "^1.82.0",
+    "lucide-react": "^1.87.0",
     "node-fetch": "^3.3.2",
     "opentype.js": "^2.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-leaflet": "^5.0.0",
     "react-router-dom": "^7.18.7",
-    "sharp": "^0.35.5",
-    "tailwind-merge": "^3.7.1",
+    "sharp": "^0.35.6",
+    "tailwind-merge": "^3.7.3",
     "tailwindcss": "^4.3.3"
   },
   "devDependencies": {
@@ -49,13 +49,13 @@
     "@eslint/js": "^10.0.1",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "eslint": "^10.16.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
-    "globals": "^17.14.0",
-    "playwright": "^1.65.1",
-    "vite": "^8.4.0"
+    "globals": "^17.15.0",
+    "playwright": "^1.65.2",
+    "vite": "^8.4.1"
   },
   "overrides": {
     "protobufjs": ">=7.5.5",
