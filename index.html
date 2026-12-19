@@ -41,6 +41,8 @@
         } catch (e) {
           window.__motionsNoTrack = /[?&]notrack(?!=0)/.test(location.search);
         }
+        // Any address other than motions.watch (the Cloudflare test copy, previews, localhost) is ours: never counted.
+        if (location.hostname !== 'motions.watch') window.__motionsNoTrack = true;
         if (window.__motionsNoTrack) {
           window['ga-disable-G-5R2MTWL37T'] = true;
           return;

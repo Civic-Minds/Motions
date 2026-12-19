@@ -1,4 +1,4 @@
-const BLOB_BASE = 'https://qcbqayy3ivvb6sia.public.blob.vercel-storage.com';
+import { BLOB_BASE } from './_lib/blob.js';
 
 function escapeHtml(value = '') {
   return value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));

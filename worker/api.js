@@ -1,0 +1,37 @@
+/**
+ * CIV-6016: the site's four functions (api/*.js) answered by the Cloudflare Worker. preview and sitemap are the files Vercel
+ * runs, called through an adapter that gives them Vercel's Express-style response; data and og have Worker versions
+ * (streaming, resvg) that share their logic with the Vercel ones through api/_lib.
+ */
+import preview from '../api/preview.js';
+import sitemap from '../api/sitemap.js';
+import { dataResponse } from './data.js';
+import { ogResponse } from './og.js';
+
+/** Runs a Vercel-style handler (request.url, then response.status/json/send/setHeader) and collects what it wrote. */
+async function runVercelHandler(handler, pathWithQuery, request) {
+  let status = 200;
+  const headers = new Headers();
+  let body;
+  const res = {
+    status(code) { status = code; return res; },
+    setHeader(name, value) { headers.set(name, value); return res; },
+    json(value) { if (!headers.has('content-type')) headers.set('content-type', 'application/json; charset=utf-8'); body = JSON.stringify(value); return res; },
+    send(value) { if (typeof value === 'string' && !headers.has('content-type')) headers.set('content-type', 'text/html; charset=utf-8'); body = value; return res; },
+  };
+  await handler({ url: pathWithQuery, headers: request.headers }, res);
+  return new Response(request.method === 'HEAD' || body === undefined ? null : body, { status, headers });
+}
+
+const HANDLERS = {
+  '/api/data': (target) => dataResponse(target),
+  '/api/og': (target, _request, env) => ogResponse(target, env),
+  '/api/preview': (target, request) => runVercelHandler(preview, target, request),
+  '/api/sitemap': (target, request) => runVercelHandler(sitemap, target, request),
+};
+
+/** The function's answer for `pathWithQuery`, or null when no function answers that path. */
+export async function runApi(pathWithQuery, request, env) {
+  const handler = HANDLERS[pathWithQuery.split('?')[0]];
+  return handler ? handler(pathWithQuery, request, env) : null;
+}

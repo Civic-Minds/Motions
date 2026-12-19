@@ -1,9 +1,5 @@
 import React, { lazy, Suspense, useState, useEffect, useMemo, useRef } from 'react';
-import { Analytics } from '@vercel/analytics/react';
-import { SpeedInsights } from '@vercel/speed-insights/react';
 
-// Set by index.html when the browser has opted out with ?notrack.
-const skipIfNoTrack = event => (window.__motionsNoTrack ? null : event);
 import { BrowserRouter, Routes, Route, Navigate, Link, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X, Search, MapPin, ChevronDown } from 'lucide-react';
 import { WARD_COUNCILLORS } from './constants/data';
@@ -16,6 +12,12 @@ import { getInitialJurisdiction, getJurisdiction, getVisibleJurisdictions, isJur
 import { formatElectionDate } from './utils/electionDate';
 import { getLastJurisdiction, setLastJurisdiction } from './utils/storage';
 import { trackGoogleEvent } from './utils/googleAnalytics';
+
+// Vercel Analytics and Speed Insights belong to the Vercel build; the Cloudflare test copy (VITE_SITE_HOST=cloudflare) leaves
+// them out, and the build drops their chunk.
+const VercelInsights = import.meta.env.VITE_SITE_HOST === 'cloudflare'
+  ? () => null
+  : lazy(() => import('./components/VercelInsights'));
 
 const DashboardView     = lazy(() => import('./components/DashboardView'));
 const MotionPage        = lazy(() => import('./components/MotionPage'));
@@ -525,8 +527,7 @@ export default function App() {
     return (
       <BrowserRouter>
         <StandaloneShell />
-        <Analytics beforeSend={skipIfNoTrack} />
-        <SpeedInsights beforeSend={skipIfNoTrack} />
+        <Suspense fallback={null}><VercelInsights /></Suspense>
       </BrowserRouter>
     );
   }
@@ -551,8 +552,7 @@ export default function App() {
       <AppProvider jurisdiction={jurisdiction}>
         <AppShell />
       </AppProvider>
-      <Analytics beforeSend={skipIfNoTrack} />
-      <SpeedInsights beforeSend={skipIfNoTrack} />
+      <Suspense fallback={null}><VercelInsights /></Suspense>
     </BrowserRouter>
   );
 }

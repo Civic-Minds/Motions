@@ -1,23 +1,18 @@
 import { promisify } from 'node:util';
 import { gzip as gzipCallback } from 'node:zlib';
-import { JURISDICTIONS } from '../src/constants/jurisdictions.js';
+import { dataFileUrl } from './_lib/dataFile.js';
 
 const gzip = promisify(gzipCallback);
-const BLOB_BASE = 'https://qcbqayy3ivvb6sia.public.blob.vercel-storage.com';
-const ALLOWED_FILES = new Set(['motions.json', 'meetings.json', 'councillors.json', 'metadata.json']);
 
 export default async function handler(request, response) {
   const url = new URL(request.url, 'https://motions.watch');
-  const file = url.searchParams.get('file');
-  const jurisdiction = url.searchParams.get('jurisdiction') || 'toronto';
-
-  if (!ALLOWED_FILES.has(file) || !JURISDICTIONS[jurisdiction]) {
+  const source = dataFileUrl(url);
+  if (!source) {
     response.status(400).json({ error: 'Invalid data request' });
     return;
   }
 
-  const prefix = jurisdiction === 'toronto' ? '' : `${jurisdiction}/`;
-  const upstream = await fetch(`${BLOB_BASE}/${prefix}${file}`);
+  const upstream = await fetch(source);
   if (!upstream.ok) {
     response.status(upstream.status).send('Data unavailable');
     return;

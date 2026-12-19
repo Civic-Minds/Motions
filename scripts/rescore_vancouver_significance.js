@@ -17,10 +17,11 @@
 
 import fs from 'fs';
 import path from 'path';
+import { BLOB_BASE } from '../api/_lib/blob.js';
 import { computeVancouverSignificance, computeFlags } from './lib/significance.js';
 
 const DATA_PATH = path.join(process.cwd(), 'public/data/vancouver/motions.json');
-const BLOB_URL = 'https://qcbqayy3ivvb6sia.public.blob.vercel-storage.com/vancouver/motions.json';
+const BLOB_URL = `${BLOB_BASE}/vancouver/motions.json`;
 
 async function main() {
   const response = await fetch(BLOB_URL);

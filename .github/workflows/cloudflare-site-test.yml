@@ -1,0 +1,51 @@
+# CIV-6016: builds the site from the commit it is run on and puts it at the Cloudflare test address
+# (worker/, workers.dev only: https://motions-site-test.rhanna-334.workers.dev). It touches no Vercel project, no DNS and
+# no public address. Needs the repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (not set yet).
+# Way back: delete the motions-site-test Worker.
+name: "Site: Cloudflare test copy"
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-site-test
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      # Vercel Analytics and Speed Insights stay out of this build; index.html keeps every address but motions.watch out of Google Analytics.
+      - name: Build the site
+        env:
+          VITE_SITE_HOST: cloudflare
+        run: npm run build
+      - name: Deploy to the test address
+        working-directory: worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4.164.0 deploy
+      - name: Check the test address
+        run: |
+          set -euo pipefail
+          sleep 10
+          for path in /toronto "/api/data?file=metadata.json&jurisdiction=toronto" /sitemap.xml; do
+            head=$(curl -fsS --retry 5 --retry-delay 5 --retry-all-errors -D - -o /dev/null "https://motions-site-test.rhanna-334.workers.dev$path")
+            printf '%s' "$head" | grep -qi '^x-robots-tag: noindex' || { echo "::error::$path answers without noindex"; exit 1; }
+            echo "$path: loads, noindex"
+          done

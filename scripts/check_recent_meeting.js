@@ -1,6 +1,7 @@
 // Exits writing 'true' if a meeting occurred in the last WINDOW_DAYS days, 'false' otherwise.
 // Fails open (writes 'true') if the meetings feed can't be fetched.
-const BLOB_BASE = 'https://qcbqayy3ivvb6sia.public.blob.vercel-storage.com';
+import { BLOB_BASE } from '../api/_lib/blob.js';
+
 const WINDOW_DAYS = 8;
 
 const meetingUrls = [`${BLOB_BASE}/meetings.json`, `${BLOB_BASE}/vancouver/meetings.json`];

@@ -1,0 +1,26 @@
+{
+  // CIV-6016: a test copy of motions.watch on Cloudflare, at its workers.dev address only. Nothing public points here.
+  // Deployed by .github/workflows/cloudflare-site-test.yml (or by hand: npx wrangler@4.164.0 deploy, from worker/).
+  // Way back: delete this Worker.
+  "name": "motions-site-test",
+  "account_id": "334f99db1478f9e95eaea65b3b9e1fdd",
+  "main": "index.js",
+  "compatibility_date": "2025-04-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // The functions share src/constants/jurisdictions.js, which reads Vite's import.meta.env.DEV; in the Worker it is unset.
+  "define": { "import.meta.env": "{}" },
+  // Inter's font files are read as bytes for the share picture.
+  "rules": [{ "type": "Data", "globs": ["**/*.ttf"], "fallthrough": false }],
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "../dist",
+    "binding": "ASSETS",
+    // The Worker answers every address the way Vercel does, from vercel.json (vercelRules.ts), so files are served only
+    // at their exact paths: no directory index, no trailing-slash redirect, no fallback page.
+    "html_handling": "none",
+    "not_found_handling": "none",
+    "run_worker_first": true
+  },
+  "observability": { "enabled": true }
+}
