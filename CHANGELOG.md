@@ -17,6 +17,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ### Security
 
+- **Patched the open dependency alerts in the data tools**: the selector, Google AI, websocket, version-check and file-matching libraries used by the scrapers, the summarizer and lint now resolve to fixed versions, closing every open Dependabot alert (css-what, protobufjs, ws, semver, minimatch).
 - **Patched three React Router vulnerabilities**: The page-routing library now resolves to a fixed version, closing Dependabot alerts #73, #74 and #75.
 - **Patched a critical cross-spawn vulnerability**: A build-tool dependency now resolves to a fixed version, closing Dependabot alert #76.
 - **Patched two dependency vulnerabilities**: zod (high) and minimatch (medium) now resolve to fixed versions, closing Dependabot alerts #70 and #71.
