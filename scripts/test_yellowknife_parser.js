@@ -112,4 +112,13 @@ assert.equal(htmlMotions[1].status, 'Not adopted');
 assert.deepEqual(htmlMotions[1].votes, { 'Garett Cochrane': 'NO' });
 assert.equal(parseHtmlMinutes('<html><title>Just a moment...</title></html>', '2026-08-26', 'Council Meeting', sourceUrl, 'r'), null);
 
+// An amended motion is recorded again as "Motion as Amended" under the same
+// number; keep that final vote and read past the label blocks.
+const motionItem = (label, number, body) => `<li class="AgendaItemMotion">${label ? `<div class="MotionText RichText">${label}</div>` : ''}<div class="Number"><span class="Label">#</span><span class="Value">${number}</span></div><div class="MovedBy"><span class="Value">Councillor G. Cochrane</span></div><div class="SecondedBy"><span class="Value">Councillor C. McGurk</span></div><div class="MotionText RichText"><p>${body}</p></div><table class="MotionVoters"></table><div class="MotionResult"><br />MOTION CARRIED UNANIMOUSLY</div></li>`;
+const amendedHtml = `<html><div id="AgendaHeaderTitle">MINUTES<p><span>Present:</span> Councillor G. Cochrane</p></div><ul>${motionItem('', '0238-26', 'That the City include $20,000 in the budget.')}${motionItem('Amendment:', '0239-26', 'That the motion be amended to contribute $20,000.')}${motionItem('Motion as Amended:', '0238-26', 'That the City contribute $20,000.')}</ul></html>`;
+const amended = parseHtmlMinutes(amendedHtml, '2026-09-23', 'Council Meeting', sourceUrl, 'yk-2026-09-23-x');
+assert.deepEqual(amended.map(motion => motion.motionNumber), ['0238-26', '0239-26']);
+assert.equal(amended[0].title, 'the City contribute $20,000.');
+assert.equal(amended[1].title, 'the motion be amended to contribute $20,000.');
+
 console.log('Yellowknife parser fixtures passed');

@@ -181,20 +181,26 @@ export function parseHtmlMinutes(html, date, committee, sourceUrl, meetingRefere
   const $ = cheerio.load(html);
   if (!/MINUTES/i.test($('#AgendaHeaderTitle').text())) return null;
   const present = attendanceFromHtml($, 'Present');
-  return $('.AgendaItemMotion').toArray().map(element => {
+  const motions = $('.AgendaItemMotion').toArray().map(element => {
     const item = $(element);
     const number = compact(item.find('.Number .Value').first().text()).replace(/^#/, '');
     const result = compact(item.find('.MotionResult').first().text());
     const outcome = result.match(OUTCOME_RE);
     if (!/^\d{3,6}-\d{2}$/.test(number) || !outcome) return null;
     if (compact(item.find('.MotionVoters').text())) console.warn(`Yellowknife motion ${number} on ${date} has a recorded vote table; only the result line is parsed.`);
-    const text = motionTextFromHtml($, item.find('.MotionText').first());
+    // Amendments and amended motions open with a label block ("Amendment:",
+    // "Motion as Amended:") before the motion's own text.
+    const textBlocks = item.find('.MotionText').toArray().filter(block => !/^[A-Za-z ]{1,40}:$/.test(compact($(block).text())));
+    const text = motionTextFromHtml($, textBlocks[0] ?? item.find('.MotionText').first());
     const title = compact(text.match(/^That\s*[:,]?\s*([\s\S]*)/i)?.[1] ?? text);
     const movedBy = compact(item.find('.MovedBy .Value').text());
     const secondedBy = compact(item.find('.SecondedBy .Value').text());
     const body = compact(`#${number} Moved by ${movedBy}, seconded by ${secondedBy}. ${text} ${result}`);
     return buildMotion({ number, title, body, outcome, present, date, committee, sourceUrl, meetingReference });
   }).filter(Boolean);
+  // A motion that was amended appears again as "Motion as Amended" under the
+  // same number; that later entry is the one Council finally voted on.
+  return [...new Map(motions.map(motion => [motion.motionNumber, motion])).values()];
 }
 
 async function readHtml(url) {

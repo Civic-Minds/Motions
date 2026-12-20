@@ -41,7 +41,10 @@ for (const motion of motions) {
     }
 }
 
-errors.push(...linkAndFreshnessErrors(motions, meetings));
+// Committee (Governance & Priorities) minutes record recommendations to
+// Council, not numbered motions, so only Council minutes show whether
+// minutes are being read.
+errors.push(...linkAndFreshnessErrors(motions, meetings.filter(meeting => meeting.isCouncil)));
 
 if (errors.length) {
     console.error(`Yellowknife data validation failed with ${errors.length} error(s):`);
