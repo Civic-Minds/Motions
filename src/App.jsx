@@ -9,7 +9,7 @@ import { useMotions } from './hooks/useMotions';
 import { AppProvider } from './contexts/AppProvider';
 import { useAppContext } from './contexts/AppContext';
 import { getInitialJurisdiction, getJurisdiction, getVisibleJurisdictions, isJurisdictionPublic } from './constants/jurisdictions';
-import { formatElectionDate } from './utils/electionDate';
+import { formatElectionDate, isElectionActive } from './utils/electionDate';
 import { getLastJurisdiction, setLastJurisdiction } from './utils/storage';
 import { trackGoogleEvent } from './utils/googleAnalytics';
 
@@ -88,9 +88,11 @@ function Navbar({ onSearchOpen, jurisdiction, wardId = null, handleLocate, handl
   const active = TABS.find(t =>
     t.path === '/' ? location.pathname === '/' : location.pathname.startsWith(t.path)
   );
-  const tabs = jurisdiction.geography === 'atLarge'
-    ? TABS.filter(tab => tab.path !== '/wards')
-    : TABS;
+  const electionActive = isElectionActive(jurisdiction.election?.date);
+  const tabs = TABS.filter(tab =>
+    (tab.path !== '/wards' || jurisdiction.geography !== 'atLarge')
+    && (tab.path !== '/election' || electionActive)
+  );
   const hasElectionPage = jurisdiction.id === 'toronto' || jurisdiction.id === 'vancouver';
   const goToTab = (path) => {
     if (path === '/election' && !hasElectionPage) {
@@ -381,6 +383,7 @@ function AppShell() {
           <Route path="/meetings" element={<MeetingsListView meetings={meetings} jurisdiction={jurisdiction} />} />
           <Route path="/meetings/:meetingRef" element={<MeetingPage meetings={meetings} jurisdiction={jurisdiction} />} />
           <Route path="/election" element={
+            !isElectionActive(jurisdiction.election?.date) ? <Navigate to="/councillors" replace /> :
             jurisdiction.id === 'vancouver' ? <VancouverElection /> :
             jurisdiction.id === 'toronto' ? <ElectionView /> :
             <Navigate to="/" replace />

@@ -12,6 +12,7 @@ import MotionCardItem from './MotionCardItem';
 import { PageMeta } from './PageMeta';
 import { previewImage } from '../utils/meta';
 import ShareButton from './ShareButton';
+import { isElectionActive } from '../utils/electionDate';
 import { CivicCard } from './ui/CivicCard';
 
 const VANCOUVER_PROFILE_SLUGS = {
@@ -54,7 +55,7 @@ function ProfileHeader({ selected, ward, committees, isMyCouncillor, electionSta
           )}
         </div>
         <p className="text-sm text-slate-500 mt-0.5 break-words">{ward ? `Ward ${ward.id} · ${ward.name}` : `${jurisdiction.name} City Council`}</p>
-        {electionStatus && (
+        {electionStatus && isElectionActive(jurisdiction.election?.date) && (
           <Link
             to="/election"
             className={cn(

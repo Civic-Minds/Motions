@@ -178,7 +178,7 @@ export default function CitiesMap() {
         >
           {coveredCards.map(city => {
             const election = city.election;
-            const electionUpcoming = election && !isOnOrAfter(election.date);
+            const electionUpcoming = election?.date && !isOnOrAfter(election.date);
             return (
               <a
                 key={city.name}

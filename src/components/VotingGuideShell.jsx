@@ -5,11 +5,12 @@ import { PageMeta } from './PageMeta';
 import PageColumn from './PageColumn';
 import { CivicCard } from './ui/CivicCard';
 import ShareButton from './ShareButton';
+import { isElectionActive } from '../utils/electionDate';
 
 const LAST_UPDATED = 'August 31, 2026';
 
 export default function VotingGuideShell({ title, description, intro, jurisdiction, children }) {
-  const electionDate = jurisdiction?.election?.date
+  const electionDate = isElectionActive(jurisdiction?.election?.date)
     ? new Date(`${jurisdiction.election.date}T00:00:00`).toLocaleDateString('en-CA', { month: 'long', day: 'numeric', year: 'numeric' })
     : null;
   const reportUrl = `/contact?subject=${encodeURIComponent('Report an issue')}&about=other&title=${encodeURIComponent('How Voting Works')}&page=${encodeURIComponent(window.location.href)}`;

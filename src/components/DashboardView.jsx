@@ -8,7 +8,7 @@ import { getWardId } from '../utils/storage';
 import { committeeToSlug } from '../utils/slug';
 import { fetchWardBoundaries, motionBelongsToWard } from '../utils/ward';
 import { formatMotionDate } from '../utils/date';
-import { isOnOrAfter } from '../utils/electionDate';
+import { isElectionActive, isOnOrAfter } from '../utils/electionDate';
 import { useAppContext } from '../contexts/AppContext';
 import { deputationWindow, formatDeadline, itemAcceptsDeputations } from '../utils/deputation';
 import YourWardCard from './YourWardCard';
@@ -413,6 +413,7 @@ export default function DashboardView({ motions, meetings = [], councillors = []
   const isYellowknife = jurisdiction.id === 'yellowknife';
   const isWinnipeg = jurisdiction.id === 'winnipeg';
   const hasElectionPromo = isToronto || isVancouver;
+  const electionActive = isElectionActive(jurisdiction.election?.date);
   const electionOver = isOnOrAfter(jurisdiction.election?.date);
   const [searchParams] = useSearchParams();
   const [filters, dispatch] = useReducer(filtersReducer, initialFilters, initial => {
@@ -625,7 +626,7 @@ export default function DashboardView({ motions, meetings = [], councillors = []
       />
 
       {/* ── Bento row: Last Meeting | Notable | Your Ward ── */}
-      <div className="grid grid-cols-2 lg:grid-cols-[200px_1fr_220px] gap-3 items-stretch overflow-hidden">
+      <div className={cn('grid lg:grid-cols-[200px_1fr_220px] gap-3 items-stretch overflow-hidden', electionActive ? 'grid-cols-2' : 'grid-cols-1')}>
 
         {/* 1. Left Col: Your Following or Your Ward (ONE Card) */}
         {followedSpeakerMeeting ? (() => {
@@ -720,9 +721,9 @@ export default function DashboardView({ motions, meetings = [], councillors = []
         )}
 
         {/* 2. Middle: Notable + Your Ward (4-card Grid) */}
-        <div className="flex flex-col gap-1.5 min-w-0">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 px-1">
-            <p className="text-xs lg:text-[10px] font-bold text-slate-500 uppercase tracking-wide col-span-2">
+        <div className={cn('flex-col gap-1.5 min-w-0', electionActive ? 'flex' : 'hidden lg:flex')}>
+          <div className={cn('grid grid-cols-2 gap-3 px-1', electionActive ? 'lg:grid-cols-4' : 'lg:grid-cols-3')}>
+            <p className={cn('text-xs lg:text-[10px] font-bold text-slate-500 uppercase tracking-wide', electionActive ? 'col-span-2' : 'col-span-1')}>
               <span className="lg:hidden">Election</span>
               <span className="hidden lg:inline">{motionSectionLabel}</span>
             </p>
@@ -730,8 +731,8 @@ export default function DashboardView({ motions, meetings = [], councillors = []
               <p className="hidden lg:block text-[10px] font-bold text-slate-500 uppercase tracking-wide col-span-2">Ward Motions</p>
             )}
           </div>
-          <div className="grid grid-cols-1 lg:grid-cols-4 gap-3 items-stretch flex-1 min-w-0">
-            <CivicCard
+          <div className={cn('grid grid-cols-1 gap-3 items-stretch flex-1 min-w-0', electionActive ? 'lg:grid-cols-4' : 'lg:grid-cols-3')}>
+            {electionActive && <CivicCard
               {...(hasElectionPromo
                 ? { as: Link, to: '/election' }
                 : electionOver
@@ -751,7 +752,7 @@ export default function DashboardView({ motions, meetings = [], councillors = []
                 <span className="text-[9px] text-slate-500">{formatMotionDate(jurisdiction.election?.date)}</span>
                 <span className="text-[9px] font-semibold text-blue-700">{electionOver ? 'See council' : !hasElectionPromo ? 'Official info' : (isVancouver ? 'See details' : 'Get ready')}</span>
               </div>
-            </CivicCard>
+            </CivicCard>}
             {homeMotionCards.map((m, i) => (
               <div key={m.id} className="hidden lg:block h-full">
                 {renderHomeMotionCard(m, i)}
@@ -764,7 +765,7 @@ export default function DashboardView({ motions, meetings = [], councillors = []
         <UpcomingMeeting meetings={meetings} className="hidden lg:flex lg:col-span-1" />
       </div>
 
-      {/* Mobile notable motions — the election card stays beside My Ward above. */}
+      {/* Mobile notable motions. */}
       {homeMotionCards.length > 0 && (
         <div className="lg:hidden space-y-1.5">
           <p className="text-xs font-bold text-slate-500 uppercase tracking-wide px-1">{motionSectionLabel}</p>
