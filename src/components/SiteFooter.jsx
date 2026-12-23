@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { formatElectionDate } from '../utils/electionDate';
+import { formatElectionDate, isElectionActive } from '../utils/electionDate';
 import { getVisibleJurisdictions } from '../constants/jurisdictions';
 import { trackGoogleEvent } from '../utils/googleAnalytics';
 
@@ -19,7 +19,9 @@ function FooterLink({ to, className, children, onClick, standalone, basePath }) 
 export default function SiteFooter({ jurisdiction, standalone = false }) {
   const isToronto = jurisdiction.geography === 'ward';
   const hasElectionPage = jurisdiction.id === 'toronto' || jurisdiction.id === 'vancouver';
-  const electionDate = formatElectionDate(jurisdiction.election.date);
+  const electionDate = isElectionActive(jurisdiction.election?.date)
+    ? formatElectionDate(jurisdiction.election.date)
+    : null;
   // Skip the scroll on a modified click (cmd/ctrl/shift/middle-click) — those
   // open the link in a new tab/window, so the current tab shouldn't jump.
   const scrollToTop = (e) => {
@@ -56,7 +58,7 @@ export default function SiteFooter({ jurisdiction, standalone = false }) {
             <FooterLink standalone={standalone} basePath={jurisdiction.path} to="/" onClick={scrollToTop} className={linkClass}>Motions</FooterLink>
             <FooterLink standalone={standalone} basePath={jurisdiction.path} to="/councillors" onClick={scrollToTop} className={linkClass}>Councillors</FooterLink>
             {isToronto && <FooterLink standalone={standalone} basePath={jurisdiction.path} to="/wards" onClick={scrollToTop} className={linkClass}>Wards</FooterLink>}
-            {hasElectionPage ? (
+            {electionDate && (hasElectionPage ? (
               <FooterLink standalone={standalone} basePath={jurisdiction.path} to="/election" onClick={scrollToTop} className={`${linkClass} inline-flex items-center gap-2`}>
                 <span>Election</span>
                 <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-[#004a99]">{electionDate}</span>
@@ -66,7 +68,7 @@ export default function SiteFooter({ jurisdiction, standalone = false }) {
                 <span>Election</span>
                 <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-[#004a99]">{electionDate}</span>
               </a>
-            )}
+            ))}
           </div>
         </div>
 

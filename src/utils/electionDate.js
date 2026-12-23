@@ -21,6 +21,16 @@ export function isOnOrAfter(date) {
   return today >= target;
 }
 
+// Whether to surface a city's election (tab, footer and homepage links, the
+// /election pages): true through election day itself, false from the day after
+// and when no next date is set.
+export function isElectionActive(date, now = new Date()) {
+  if (!date) return false;
+  const today = new Date(now);
+  today.setHours(0, 0, 0, 0);
+  return today <= new Date(`${date}T00:00:00`);
+}
+
 export function getElectionPhase(electionDate) {
   if (!electionDate) return null;
   return isOnOrAfter(electionDate) ? 'past' : 'upcoming';
