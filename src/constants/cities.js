@@ -9,12 +9,11 @@ export const OTHER_ELECTION_CITIES = [
 // per province before adding any city:
 //   Ontario — Oct 26, 2026 (Municipal Elections Act, same day as Toronto)
 //   British Columbia — Oct 17, 2026 (Local Government Act, same day as Vancouver)
-//   Manitoba — Oct 28, 2026
+//   Manitoba — Oct 28, 2026 (Winnipeg comes from constants/jurisdictions.js)
 //   Northwest Territories — Oct 19, 2026 (City of Yellowknife)
 // Alberta (next 2029), Saskatchewan (2028), Nova Scotia (2028), and
 // Newfoundland (2029) do NOT have a 2026 municipal election — don't add cities
 // from those provinces here without re-checking their cycle first.
-  { id: 'winnipeg', name: 'Winnipeg', electionDate: '2026-10-28', status: 'Coming soon', lat: 49.8951, lng: -97.1384 },
   { id: 'ottawa', name: 'Ottawa', electionDate: '2026-10-26', lat: 45.4215, lng: -75.6972 },
   { id: 'hamilton', name: 'Hamilton', electionDate: '2026-10-26', lat: 43.2557, lng: -79.8711 },
 ];

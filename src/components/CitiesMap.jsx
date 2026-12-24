@@ -4,7 +4,7 @@ import { ArrowRight } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { OTHER_ELECTION_CITIES } from '../constants/cities';
 import { getVisibleJurisdictions, getComingSoonJurisdictions } from '../constants/jurisdictions';
-import { isOnOrAfter, formatElectionDateFull } from '../utils/electionDate';
+import { isElectionActive, formatElectionDateFull } from '../utils/electionDate';
 import 'leaflet/dist/leaflet.css';
 import MapZoomControls from './MapZoomControls';
 
@@ -26,7 +26,8 @@ const coveredCities = getVisibleJurisdictions()
     election: jurisdiction.election,
   }));
 // Soonest election first (the stated point of this list); undated cities
-// (no confirmed election date yet) sort after all dated ones, alphabetically.
+// (no confirmed election date yet, or one already past) sort after all dated
+// ones, alphabetically.
 const otherElectionCities = [
   ...OTHER_ELECTION_CITIES,
   ...getComingSoonJurisdictions().map(jurisdiction => ({
@@ -38,8 +39,10 @@ const otherElectionCities = [
     lng: jurisdiction.mapCenter[1],
   })),
 ].sort((a, b) => {
-  if (a.electionDate && b.electionDate) return a.electionDate.localeCompare(b.electionDate);
-  if (a.electionDate || b.electionDate) return a.electionDate ? -1 : 1;
+  const aDate = isElectionActive(a.electionDate) ? a.electionDate : null;
+  const bDate = isElectionActive(b.electionDate) ? b.electionDate : null;
+  if (aDate && bDate) return aDate.localeCompare(bDate);
+  if (aDate || bDate) return aDate ? -1 : 1;
   return a.name.localeCompare(b.name);
 });
 
@@ -178,7 +181,7 @@ export default function CitiesMap() {
         >
           {coveredCards.map(city => {
             const election = city.election;
-            const electionUpcoming = election?.date && !isOnOrAfter(election.date);
+            const electionActive = isElectionActive(election?.date);
             return (
               <a
                 key={city.name}
@@ -191,7 +194,7 @@ export default function CitiesMap() {
               >
                 <p className="text-sm font-semibold text-slate-900">{city.name}</p>
                 <p className="mt-0.5 line-clamp-1 text-[11px] text-slate-500">{city.tagline}</p>
-                {electionUpcoming && (
+                {electionActive && (
                   <p className="mt-0.5 text-[11px] text-slate-500">Election {formatElectionDateFull(election.date)}</p>
                 )}
                 <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-[#004a99]">
@@ -207,7 +210,9 @@ export default function CitiesMap() {
               className="flex h-[108px] shrink-0 w-44 flex-col rounded-xl border border-slate-200 bg-white/80 px-3 py-2.5 text-left"
             >
               <p className="text-sm font-semibold text-slate-500">{city.name}</p>
-              <p className="mt-0.5 text-[11px] text-slate-400">Election {formatElectionDateFull(city.electionDate)}</p>
+              {isElectionActive(city.electionDate) && (
+                <p className="mt-0.5 text-[11px] text-slate-400">Election {formatElectionDateFull(city.electionDate)}</p>
+              )}
               {city.status && <p className="mt-auto mb-2 text-[11px] font-semibold text-slate-500">{city.status}</p>}
             </div>
           ))}
