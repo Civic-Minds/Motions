@@ -15,7 +15,7 @@ import os from 'node:os';
 import path from 'node:path';
 import fetch from 'node-fetch';
 import { closePdfBrowser, fetchPdfInBrowser } from './lib/browserPdf.js';
-import * as cheerio from 'cheerio';
+import { attribute, childNodes, findAll, hasClass, hasTag, parseHtml, textOf } from './lib/htmlDom.js';
 import { isAdministrativeTitle } from './lib/topicClassification.js';
 import { assertMinutesMostlyAvailable, previousAgendaItems } from './lib/minutesFallback.js';
 import { cleanYellowknifeTitle, YELLOWKNIFE_TITLE_OVERRIDES } from '../src/utils/yellowknifeMotionTitle.js';
@@ -156,45 +156,57 @@ function buildMotion({ number, title, body, outcome, present, date, committee, s
 // motion's number, mover, seconder, text and result separately, so titles
 // come straight from the motion text with no "moved/seconded" carving.
 // Attendance lists one member per display:block span after a bold label.
-function attendanceFromHtml($, label) {
-  const paragraph = $('#AgendaHeaderTitle p').filter((_, el) => new RegExp(`^\\s*${label}:`, 'i').test($(el).find('span').first().text())).first();
-  return paragraph.find('span').slice(1).toArray()
-    .map(el => memberFromReference(compact($(el).text())))
+function attendanceFromHtml(headers, label) {
+  const labelPattern = new RegExp(`^\\s*${label}:`, 'i');
+  const paragraph = headers.flatMap(header => findAll(header, hasTag('p')))
+    .find(p => labelPattern.test(textOf(findAll(p, hasTag('span'))[0] ?? { childNodes: [] })));
+  if (!paragraph) return [];
+  return findAll(paragraph, hasTag('span')).slice(1)
+    .map(span => memberFromReference(compact(textOf(span))))
     .filter(Boolean);
 }
 
-function motionTextFromHtml($, element) {
-  const copy = $(element).clone();
-  copy.find('li').each((_, li) => {
-    const list = $(li).parent();
-    const index = list.children('li').index(li);
-    const lettered = /^a$/i.test(list.attr('type') ?? '') || list.parents('ol').length > 0;
-    const marker = lettered ? `${String.fromCharCode(97 + index)}.` : `${index + 1}.`;
-    $(li).prepend(`${marker} `).append(' ');
-  });
-  copy.find('p, br, div').append(' ');
-  return compact(copy.text().replace(/[\u200b\u00a0]/g, ' '));
+// Flattens a motion's text, numbering its list items the way the page shows
+// them and keeping blocks and items from running together.
+function motionTextFromHtml(element) {
+  const render = (node, insideOl) => childNodes(node).map(child => {
+    if (child.nodeName === '#text') return child.value;
+    const inner = render(child, insideOl || node.tagName === 'ol');
+    if (child.tagName === 'li') {
+      const index = childNodes(node).filter(hasTag('li')).indexOf(child);
+      const lettered = /^a$/i.test(attribute(node, 'type') ?? '') || insideOl;
+      const marker = lettered ? `${String.fromCharCode(97 + index)}.` : `${index + 1}.`;
+      return `${marker} ${inner} `;
+    }
+    return hasTag('p', 'br', 'div')(child) ? `${inner} ` : inner;
+  }).join('');
+  return compact((element ? render(element, false) : '').replace(/[\u200b\u00a0]/g, ' '));
 }
 
 /** Returns null when the page isn't a minutes document (e.g. a browser-check page). */
 export function parseHtmlMinutes(html, date, committee, sourceUrl, meetingReference) {
-  const $ = cheerio.load(html);
-  if (!/MINUTES/i.test($('#AgendaHeaderTitle').text())) return null;
-  const present = attendanceFromHtml($, 'Present');
-  const motions = $('.AgendaItemMotion').toArray().map(element => {
-    const item = $(element);
-    const number = compact(item.find('.Number .Value').first().text()).replace(/^#/, '');
-    const result = compact(item.find('.MotionResult').first().text());
+  const document = parseHtml(html);
+  const headers = findAll(document, node => attribute(node, 'id') === 'AgendaHeaderTitle');
+  if (!/MINUTES/i.test(headers.map(textOf).join(''))) return null;
+  const present = attendanceFromHtml(headers, 'Present');
+  const motions = findAll(document, hasClass('AgendaItemMotion')).map(item => {
+    const byClass = name => findAll(item, hasClass(name));
+    const values = name => byClass(name).flatMap(block => findAll(block, hasClass('Value')));
+    const firstText = node => compact(node ? textOf(node) : '');
+    const allText = nodes => compact(nodes.map(textOf).join(''));
+    const number = firstText(values('Number')[0]).replace(/^#/, '');
+    const result = firstText(byClass('MotionResult')[0]);
     const outcome = result.match(OUTCOME_RE);
     if (!/^\d{3,6}-\d{2}$/.test(number) || !outcome) return null;
-    if (compact(item.find('.MotionVoters').text())) console.warn(`Yellowknife motion ${number} on ${date} has a recorded vote table; only the result line is parsed.`);
+    if (allText(byClass('MotionVoters'))) console.warn(`Yellowknife motion ${number} on ${date} has a recorded vote table; only the result line is parsed.`);
     // Amendments and amended motions open with a label block ("Amendment:",
     // "Motion as Amended:") before the motion's own text.
-    const textBlocks = item.find('.MotionText').toArray().filter(block => !/^[A-Za-z ]{1,40}:$/.test(compact($(block).text())));
-    const text = motionTextFromHtml($, textBlocks[0] ?? item.find('.MotionText').first());
+    const motionTexts = byClass('MotionText');
+    const textBlock = motionTexts.find(block => !/^[A-Za-z ]{1,40}:$/.test(compact(textOf(block)))) ?? motionTexts[0];
+    const text = motionTextFromHtml(textBlock);
     const title = compact(text.match(/^That\s*[:,]?\s*([\s\S]*)/i)?.[1] ?? text);
-    const movedBy = compact(item.find('.MovedBy .Value').text());
-    const secondedBy = compact(item.find('.SecondedBy .Value').text());
+    const movedBy = allText(values('MovedBy'));
+    const secondedBy = allText(values('SecondedBy'));
     const body = compact(`#${number} Moved by ${movedBy}, seconded by ${secondedBy}. ${text} ${result}`);
     return buildMotion({ number, title, body, outcome, present, date, committee, sourceUrl, meetingReference });
   }).filter(Boolean);
@@ -265,8 +277,8 @@ async function readPdf(url) {
   return pdfText(buffer);
 }
 
-function decodeHtml(value) {
-  return compact(cheerio.load(`<span>${value ?? ''}</span>`)('span').text());
+export function decodeHtml(value) {
+  return compact(findAll(parseHtml(`<span>${value ?? ''}</span>`), hasTag('span')).map(textOf).join(''));
 }
 
 function dateWindows(fromDate, toDate) {

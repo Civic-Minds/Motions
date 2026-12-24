@@ -21,6 +21,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ### Security
 
+- **Removed the flawed libraries under the Yellowknife page reader**: The importer now reads City minutes without cheerio, so domutils is gone from the project, with no change to the imported data (Dependabot alerts #88 to #93).
 - **Patched a high-severity flaw in the HTML parser**: parse5, which the Yellowknife importer uses to read City minutes, now resolves to a fixed version, closing Dependabot alert #87.
 - **Patched the open dependency alerts in the data tools**: the selector, Google AI, websocket, version-check and file-matching libraries used by the scrapers, the summarizer and lint now resolve to fixed versions, closing every open Dependabot alert (css-what, protobufjs, ws, semver, minimatch).
 - **Patched three React Router vulnerabilities**: The page-routing library now resolves to a fixed version, closing Dependabot alerts #73, #74 and #75.

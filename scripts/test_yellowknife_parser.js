@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { parseHtmlMinutes, parseMotions, parsePresentMembers } from './import_yellowknife_data.js';
+import { decodeHtml, parseHtmlMinutes, parseMotions, parsePresentMembers } from './import_yellowknife_data.js';
 
 const sourceUrl = 'https://events.yellowknife.ca/meetings/Detail/example';
 const text = `
@@ -120,5 +120,14 @@ const amended = parseHtmlMinutes(amendedHtml, '2026-09-23', 'Council Meeting', s
 assert.deepEqual(amended.map(motion => motion.motionNumber), ['0238-26', '0239-26']);
 assert.equal(amended[0].title, 'the City contribute $20,000.');
 assert.equal(amended[1].title, 'the motion be amended to contribute $20,000.');
+
+// Nested and lettered lists, unclosed tags, entities and zero-width spaces.
+const messyHtml = `<div id="AgendaHeaderTitle">MINUTES</div><ul><li class="AgendaItemMotion"><div class="Number"><span class="Value">0300-26</span></div><div class="MotionText"><p>That&nbsp;Parks &amp; Recreation&#8217;s &#8203;plan:<ol><li>one<li>two<ol><li>sub</ol><li><p>three</ol><ol type="a"><li>lettered<br>line<!-- note --></ol></div><div class="MotionResult">MOTION CARRIED</div></li></ul>`;
+assert.equal(
+  parseHtmlMinutes(messyHtml, '2026-09-23', 'Council Meeting', sourceUrl, 'r')[0].title,
+  'Parks & Recreation’s plan: 1. one 2. twoa. sub 3. three a. lettered line',
+);
+assert.equal(decodeHtml('  Governance &amp; Priorities&nbsp;&#8211; <b>Special</b> '), 'Governance & Priorities – Special');
+assert.equal(decodeHtml(undefined), '');
 
 console.log('Yellowknife parser fixtures passed');
