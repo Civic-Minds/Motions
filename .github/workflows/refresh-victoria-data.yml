@@ -1,8 +1,8 @@
 name: Refresh Victoria Council Data
 
 on:
-  schedule:
-    - cron: '30 6 * * 2,4,6'
+  # Scheduled runs paused 2026-12-24 because the City's site blocks the downloads.
+  # Restore cron '30 6 * * 2,4,6' once the City gives access (CIV-3535).
   workflow_dispatch:
 
 permissions:
