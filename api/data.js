@@ -1,18 +1,19 @@
 import { promisify } from 'node:util';
 import { gzip as gzipCallback } from 'node:zlib';
-import { dataFileUrl } from './_lib/dataFile.js';
+import { readDataFile } from './_lib/blob.js';
+import { dataFileKey } from './_lib/dataFile.js';
 
 const gzip = promisify(gzipCallback);
 
 export default async function handler(request, response) {
   const url = new URL(request.url, 'https://motions.watch');
-  const source = dataFileUrl(url);
-  if (!source) {
+  const key = dataFileKey(url);
+  if (!key) {
     response.status(400).json({ error: 'Invalid data request' });
     return;
   }
 
-  const upstream = await fetch(source);
+  const upstream = await readDataFile(key);
   if (!upstream.ok) {
     response.status(upstream.status).send('Data unavailable');
     return;

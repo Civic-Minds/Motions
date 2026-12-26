@@ -38,8 +38,8 @@ async function site(request, env) {
     const real = await file(env, request, url.pathname + url.search);
     if (real) return real;
   }
-  // Vercel's functions answer at their own paths (api/<name>) before any rewrite.
-  if (url.pathname.startsWith('/api/')) {
+  // Vercel's functions answer at their own paths (api/<name>) before any rewrite; /data/<file> is the store's own file.
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/data/')) {
     const answered = await apiCached(url.pathname + url.search, request, env);
     if (answered) return answered;
   }

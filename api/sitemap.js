@@ -1,4 +1,4 @@
-import { BLOB_BASE } from './_lib/blob.js';
+import { readDataFile } from './_lib/blob.js';
 const SITE_URL = 'https://motions.watch';
 // Mirrors the `public` flag in src/constants/jurisdictions.js — this is a
 // plain Node function, not Vite, so it can't import that module's DEV check.
@@ -9,7 +9,7 @@ function escapeXml(value) {
 }
 
 async function loadJson(path) {
-  const response = await fetch(`${BLOB_BASE}/${path}`);
+  const response = await readDataFile(path);
   return response.ok ? response.json() : [];
 }
 

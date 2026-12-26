@@ -28,11 +28,7 @@ jobs:
         run: npx playwright install chromium
 
       - name: Download existing Victoria data
-        run: |
-          mkdir -p public/data/victoria scripts/cache
-          curl -sf "https://qcbqayy3ivvb6sia.public.blob.vercel-storage.com/victoria/motions.json" -o public/data/victoria/motions.json || echo "No existing motions, starting fresh"
-          curl -sf "https://qcbqayy3ivvb6sia.public.blob.vercel-storage.com/victoria/meetings.json" -o public/data/victoria/meetings.json || echo "No existing meetings, starting fresh"
-          curl -sf "https://qcbqayy3ivvb6sia.public.blob.vercel-storage.com/victoria/councillors.json" -o public/data/victoria/councillors.json || echo "No existing councillors, starting fresh"
+        run: node scripts/download_data.js victoria/motions.json victoria/meetings.json victoria/councillors.json
 
       - name: Import Victoria council minutes
         run: xvfb-run --auto-servernum node scripts/import_victoria_data.js --from=2022-11-01

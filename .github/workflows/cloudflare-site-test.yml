@@ -1,6 +1,6 @@
 # CIV-6016: builds the site from the commit it is run on and puts it at the Cloudflare test address
 # (worker/, workers.dev only: https://motions-site-test.rhanna-334.workers.dev). It touches no Vercel project, no DNS and
-# no public address. Needs the repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (not set yet).
+# no public address. Uses the repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (set 2026-12-24).
 # Way back: delete the motions-site-test Worker.
 name: "Site: Cloudflare test copy"
 
@@ -44,8 +44,9 @@ jobs:
         run: |
           set -euo pipefail
           sleep 10
-          for path in /toronto "/api/data?file=metadata.json&jurisdiction=toronto" /sitemap.xml; do
+          for path in /toronto "/api/data?file=metadata.json&jurisdiction=toronto" /data/wards.geojson /sitemap.xml; do
             head=$(curl -fsS --retry 5 --retry-delay 5 --retry-all-errors -D - -o /dev/null "https://motions-site-test.rhanna-334.workers.dev$path")
             printf '%s' "$head" | grep -qi '^x-robots-tag: noindex' || { echo "::error::$path answers without noindex"; exit 1; }
+            case "$path" in */data*) printf '%s' "$head" | grep -qiE '^content-type: application/(geo\+)?json' || { echo "::error::$path is not a data file"; exit 1; };; esac
             echo "$path: loads, noindex"
           done

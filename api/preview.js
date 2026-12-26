@@ -1,11 +1,11 @@
-import { BLOB_BASE } from './_lib/blob.js';
+import { readDataFile } from './_lib/blob.js';
 
 function escapeHtml(value = '') {
   return value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 }
 
 async function loadJson(name) {
-  const response = await fetch(`${BLOB_BASE}/${name}`);
+  const response = await readDataFile(name);
   return response.ok ? response.json() : null;
 }
 

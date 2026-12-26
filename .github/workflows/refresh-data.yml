@@ -95,15 +95,7 @@ jobs:
         run: npm ci
 
       - name: Download existing data from Blob
-        run: |
-          mkdir -p public/data scripts/cache
-          curl -sf "https://qcbqayy3ivvb6sia.public.blob.vercel-storage.com/motions.json" -o public/data/motions.json || echo "No existing motions, starting fresh"
-          curl -sf "https://qcbqayy3ivvb6sia.public.blob.vercel-storage.com/tenure.json" -o public/data/tenure.json || echo "No tenure data"
-          curl -sf "https://qcbqayy3ivvb6sia.public.blob.vercel-storage.com/expenses.json" -o public/data/expenses.json || echo "No expenses data"
-          curl -sf "https://qcbqayy3ivvb6sia.public.blob.vercel-storage.com/wards.geojson" -o public/data/wards.geojson || echo "No wards data"
-          curl -sf "https://qcbqayy3ivvb6sia.public.blob.vercel-storage.com/cache/summaries_cache.json" -o scripts/cache/summaries_cache.json || echo "No summaries cache"
-          curl -sf "https://qcbqayy3ivvb6sia.public.blob.vercel-storage.com/cache/elo_scores.json" -o scripts/cache/elo_scores.json || echo "No elo cache"
-          curl -sf "https://qcbqayy3ivvb6sia.public.blob.vercel-storage.com/cache/notability_cache.json" -o scripts/cache/notability_cache.json || echo "No notability cache"
+        run: node scripts/download_data.js motions.json tenure.json expenses.json wards.geojson cache/summaries_cache.json cache/elo_scores.json cache/notability_cache.json
 
       - name: Seed Toronto historical voting archive
         if: inputs.include_archive == true && inputs.summary_only != true && inputs.location_only != true
@@ -193,9 +185,7 @@ jobs:
 
       - name: Download Vancouver geocode cache
         if: inputs.source_only != true
-        run: |
-          mkdir -p scripts/cache
-          curl -sf "https://qcbqayy3ivvb6sia.public.blob.vercel-storage.com/cache/vancouver_address_geocodes.json" -o scripts/cache/vancouver_address_geocodes.json || echo "No existing Vancouver geocode cache"
+        run: node scripts/download_data.js cache/vancouver_address_geocodes.json
 
       - name: Geocode Vancouver motion addresses
         if: inputs.source_only != true

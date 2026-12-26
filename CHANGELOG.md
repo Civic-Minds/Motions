@@ -17,6 +17,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ### Fixed
 
+- **A data refresh can no longer wipe saved summaries and locations**: It now stops if the earlier data can't be downloaded, instead of starting from nothing and publishing the loss.
 - **Homepage no longer shows past election dates**: Cities drop the date once election day is over, and Winnipeg is no longer listed twice.
 - **Yellowknife votes are updating again**: Yellowknife's data refresh had failed since its September 23 meeting, because an amended motion appeared twice and committee minutes were mistaken for unread Council minutes; amended motions now show the final wording Council voted on.
 

@@ -5,7 +5,7 @@
  */
 import preview from '../api/preview.js';
 import sitemap from '../api/sitemap.js';
-import { dataResponse } from './data.js';
+import { dataResponse, pageFileResponse } from './data.js';
 import { ogResponse } from './og.js';
 
 /** Runs a Vercel-style handler (request.url, then response.status/json/send/setHeader) and collects what it wrote. */
@@ -32,6 +32,8 @@ const HANDLERS = {
 
 /** The function's answer for `pathWithQuery`, or null when no function answers that path. */
 export async function runApi(pathWithQuery, request, env) {
-  const handler = HANDLERS[pathWithQuery.split('?')[0]];
+  const path = pathWithQuery.split('?')[0];
+  if (path.startsWith('/data/')) return pageFileResponse(path);
+  const handler = HANDLERS[path];
   return handler ? handler(pathWithQuery, request, env) : null;
 }
