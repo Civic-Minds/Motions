@@ -4,8 +4,8 @@ function escapeHtml(value = '') {
   return value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 }
 
-async function loadJson(name) {
-  const response = await readDataFile(name);
+async function loadJson(name, read) {
+  const response = await read(name);
   return response.ok ? response.json() : null;
 }
 
@@ -15,6 +15,7 @@ function cityFromRoute(route) {
 }
 
 export default async function handler(request, response) {
+  const read = request.readDataFile ?? readDataFile; // the Worker brings its own store
   const requestUrl = new URL(request.url, 'https://motions.watch');
   const route = requestUrl.searchParams.get('path') || '/toronto';
   const city = cityFromRoute(route);
@@ -26,7 +27,7 @@ export default async function handler(request, response) {
 
   const motionMatch = route.match(/\/motions\/([^/]+)/);
   if (motionMatch) {
-    const motions = await loadJson(`${prefix}motions.json`);
+    const motions = await loadJson(`${prefix}motions.json`, read);
     const motion = motions?.find(item => item.id === motionMatch[1]);
     if (motion) {
       title = motion.title;
@@ -39,7 +40,7 @@ export default async function handler(request, response) {
     context = `${cityName} Election 2026`;
   } else if (route.match(/\/councillors\/([^/]+)/)) {
     const slug = route.match(/\/councillors\/([^/]+)/)[1];
-    const councillors = await loadJson(`${prefix}councillors.json`);
+    const councillors = await loadJson(`${prefix}councillors.json`, read);
     const councillor = councillors?.find(item => (typeof item === 'string' ? item : item.name)?.toLowerCase().replace(/[^a-z0-9]+/g, '-') === slug);
     if (councillor) {
       const name = typeof councillor === 'string' ? councillor : councillor.name;

@@ -1,14 +1,15 @@
 /**
  * upload_to_blob.js
  *
- * Uploads motions.json and meetings.json to Vercel Blob.
+ * Uploads the refreshed data and cache files to both stores: Vercel's Blob and Cloudflare's R2 (CIV-6017).
  * Run after import_open_data.js and fetch_meetings.js.
- * Requires BLOB_READ_WRITE_TOKEN env var.
+ * Requires BLOB_READ_WRITE_TOKEN, and the R2 settings in lib/dataStores.js. If a store refuses a file, the rest are still
+ * written and the run then fails, naming each file and store.
  */
 
-import { put } from '@vercel/blob';
 import fs from 'fs';
 import path from 'path';
+import { putBoth } from './lib/dataStores.js';
 
 
 // Local runs can use the repo's ignored .env; CI continues to provide secrets
@@ -18,19 +19,19 @@ try { process.loadEnvFile?.('.env'); } catch { console.warn('Could not load .env
 const DATA_FILES = ['motions.json', 'meetings.json', 'councillors.json', 'candidates.json', 'tenure.json', 'expenses.json', 'wards.geojson', 'metadata.json'];
 const CACHE_FILES = ['summaries_cache.json', 'elo_scores.json', 'notability_cache.json', 'vancouver_address_geocodes.json'];
 
+const failed = [];
+
+async function upload(key, filePath) {
+  const failures = await putBoth(key, fs.readFileSync(filePath));
+  failed.push(...failures);
+  if (!failures.length) console.log(`✅ Uploaded ${key} to both stores`);
+}
+
 async function uploadDataDirectory(directory, prefix = '') {
   for (const filename of DATA_FILES) {
     const filePath = path.join(process.cwd(), directory, filename);
     if (!fs.existsSync(filePath)) { console.log(`⏭️  Skipped ${prefix}${filename} (not found)`); continue; }
-    const content = fs.readFileSync(filePath);
-    const contentType = filename.endsWith('.geojson') ? 'application/geo+json' : 'application/json';
-    const { url } = await put(`${prefix}${filename}`, content, {
-      access: 'public',
-      addRandomSuffix: false,
-      allowOverwrite: true,
-      contentType,
-    });
-    console.log(`✅ Uploaded ${prefix}${filename} → ${url}`);
+    await upload(`${prefix}${filename}`, filePath);
   }
 }
 
@@ -59,12 +60,10 @@ const cacheBelongsToUpload = filename =>
 for (const filename of CACHE_FILES) {
   const filePath = path.join(process.cwd(), 'scripts/cache', filename);
   if (!fs.existsSync(filePath) || !cacheBelongsToUpload(filename)) continue;
-  const content = fs.readFileSync(filePath);
-  const { url } = await put(`cache/${filename}`, content, {
-    access: 'public',
-    addRandomSuffix: false,
-    allowOverwrite: true,
-    contentType: 'application/json',
-  });
-  console.log(`✅ Uploaded cache/${filename} → ${url}`);
+  await upload(`cache/${filename}`, filePath);
+}
+
+if (failed.length) {
+  for (const failure of failed) console.error(`❌ Could not upload ${failure}`);
+  process.exit(1);
 }

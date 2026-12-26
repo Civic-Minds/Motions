@@ -75,9 +75,12 @@ jobs:
           node scripts/write_data_metadata.js
           node scripts/write_data_metadata.js --vancouver
 
-      - name: Upload check timestamp to Blob
+      - name: Upload check timestamp to both stores
         env:
           BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
         run: node scripts/upload_to_blob.js --vancouver
 
   refresh:
@@ -170,9 +173,12 @@ jobs:
       - name: Record Toronto refresh time
         run: node scripts/write_data_metadata.js
 
-      - name: Upload data to Vercel Blob
+      - name: Upload data to both stores
         env:
           BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
         run: node scripts/upload_to_blob.js
 
       - name: Refresh Vancouver council data
@@ -195,10 +201,13 @@ jobs:
         if: inputs.source_only != true
         run: node scripts/write_data_metadata.js --vancouver
 
-      - name: Upload Vancouver data to Vercel Blob
+      - name: Upload Vancouver data to both stores
         if: inputs.source_only != true
         env:
           BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
         run: node scripts/upload_to_blob.js --vancouver-only
 
       - name: Close stale summary issues

@@ -45,7 +45,10 @@ jobs:
       - name: Validate Victoria data
         run: npm run validate:victoria
 
-      - name: Upload Victoria data to Vercel Blob
+      - name: Upload Victoria data to both stores
         env:
           BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
         run: node scripts/upload_to_blob.js --city-only=victoria

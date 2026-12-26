@@ -8,22 +8,23 @@ function escapeXml(value) {
   return String(value).replace(/[<>&'"]/g, char => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[char]));
 }
 
-async function loadJson(path) {
-  const response = await readDataFile(path);
+async function loadJson(path, read) {
+  const response = await read(path);
   return response.ok ? response.json() : [];
 }
 
 export default async function handler(request, response) {
+  const read = request.readDataFile ?? readDataFile; // the Worker brings its own store
   const [torontoMotions, torontoCouncillors, torontoMeetings, vancouverMotions, vancouverCouncillors, vancouverMeetings, yellowknifeMotions, yellowknifeCouncillors, yellowknifeMeetings] = await Promise.all([
-    loadJson('motions.json'),
-    loadJson('councillors.json'),
-    loadJson('meetings.json'),
-    loadJson('vancouver/motions.json'),
-    loadJson('vancouver/councillors.json'),
-    loadJson('vancouver/meetings.json'),
-    loadJson('yellowknife/motions.json'),
-    loadJson('yellowknife/councillors.json'),
-    loadJson('yellowknife/meetings.json'),
+    loadJson('motions.json', read),
+    loadJson('councillors.json', read),
+    loadJson('meetings.json', read),
+    loadJson('vancouver/motions.json', read),
+    loadJson('vancouver/councillors.json', read),
+    loadJson('vancouver/meetings.json', read),
+    loadJson('yellowknife/motions.json', read),
+    loadJson('yellowknife/councillors.json', read),
+    loadJson('yellowknife/meetings.json', read),
   ]);
   const paths = new Set(['/']);
   const addCityPaths = (city, motions, councillors, meetings, hasWards = false) => {

@@ -1,0 +1,36 @@
+# CIV-6017: the council data is written to Vercel's store and Cloudflare's bucket while the site moves. This checks that every
+# file is identical in both, after each refresh day, and copies Vercel's files across when run by hand with "copy".
+name: "Data: both stores"
+
+on:
+  schedule:
+    - cron: '0 20 * * 2,4,6' # after the Tue/Thu/Sat refreshes, which start hours late on GitHub
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [compare, copy]
+        default: compare
+
+permissions:
+  contents: read
+
+jobs:
+  stores:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: node scripts/data_stores.js "$MODE"
+        env:
+          MODE: ${{ inputs.mode || 'compare' }}
+          BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
