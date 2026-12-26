@@ -16,6 +16,9 @@ export default {
     const out = new Response(response.body, response);
     for (const [k, v] of headersFor(config, request, new URL(request.url))) out.headers.set(k, v);
     for (const [k, v] of Object.entries(NOINDEX)) out.headers.set(k, v);
+    // Vercel keeps s-maxage and stale-while-revalidate to itself; sent on, a browser could show day-old data on a return visit.
+    const cache = out.headers.get('Cache-Control');
+    if (cache) out.headers.set('Cache-Control', cache.split(/,\s*/).filter(part => !/^(s-maxage|stale-while-revalidate)=/.test(part)).join(', '));
     return out;
   },
 };
