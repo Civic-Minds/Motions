@@ -29,6 +29,11 @@ jobs:
 
       - name: Download existing Victoria data
         run: node scripts/download_data.js victoria/motions.json victoria/meetings.json victoria/councillors.json
+        env:
+          DATA_SOURCE: ${{ vars.DATA_SOURCE }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
 
       - name: Import Victoria council minutes
         run: xvfb-run --auto-servernum node scripts/import_victoria_data.js --from=2022-11-01

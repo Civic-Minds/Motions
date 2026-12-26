@@ -99,6 +99,11 @@ jobs:
 
       - name: Download existing data from Blob
         run: node scripts/download_data.js motions.json tenure.json expenses.json wards.geojson cache/summaries_cache.json cache/elo_scores.json cache/notability_cache.json
+        env:
+          DATA_SOURCE: ${{ vars.DATA_SOURCE }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
 
       - name: Seed Toronto historical voting archive
         if: inputs.include_archive == true && inputs.summary_only != true && inputs.location_only != true
@@ -192,6 +197,11 @@ jobs:
       - name: Download Vancouver geocode cache
         if: inputs.source_only != true
         run: node scripts/download_data.js cache/vancouver_address_geocodes.json
+        env:
+          DATA_SOURCE: ${{ vars.DATA_SOURCE }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
 
       - name: Geocode Vancouver motion addresses
         if: inputs.source_only != true

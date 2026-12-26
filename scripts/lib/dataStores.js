@@ -18,7 +18,7 @@ function r2Client() {
 export async function putR2(key, content, contentType) {
   const { client, base } = r2Client();
   const response = await client.fetch(`${base}/${key}`, { method: 'PUT', body: content, headers: { 'Content-Type': contentType } });
-  if (!response.ok) throw new Error(`HTTP ${response.status} ${(await response.text()).slice(0, 200)}`);
+  if (!response.ok) throw new Error(`Cloudflare refused it, HTTP ${response.status} ${(await response.text()).slice(0, 200)}`);
 }
 
 /** The file's bytes in R2, or null when it isn't there. */
@@ -26,7 +26,7 @@ export async function getR2(key) {
   const { client, base } = r2Client();
   const response = await client.fetch(`${base}/${key}`);
   if (response.status === 404) return null;
-  if (!response.ok) throw new Error(`R2 ${key}: HTTP ${response.status}`);
+  if (!response.ok) throw new Error(`Cloudflare ${key}: HTTP ${response.status}`);
   return Buffer.from(await response.arrayBuffer());
 }
 

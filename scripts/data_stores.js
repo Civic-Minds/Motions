@@ -14,7 +14,7 @@ if (!files.length) throw new Error("Vercel's store lists no files");
 let different = 0;
 for (const key of files) {
   const live = await getBlob(key);
-  if (mode === 'copy') await putR2(key, live, contentTypeOf(key));
+  if (mode === 'copy') await putR2(key, live, contentTypeOf(key)).catch(error => { throw new Error(`Could not copy ${key}: ${error.message}`, { cause: error }); });
   const copy = await getR2(key);
   const same = copy !== null && live.equals(copy);
   if (!same) different++;

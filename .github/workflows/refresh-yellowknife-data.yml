@@ -27,6 +27,11 @@ jobs:
         run: npx playwright install chromium
       - name: Download existing Yellowknife data
         run: node scripts/download_data.js yellowknife/motions.json yellowknife/meetings.json yellowknife/councillors.json
+        env:
+          DATA_SOURCE: ${{ vars.DATA_SOURCE }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
       - name: Import Yellowknife council minutes
         run: xvfb-run --auto-servernum node scripts/import_yellowknife_data.js --from=2022-10-18
       - name: Extract structured fields
