@@ -11,6 +11,8 @@
   "define": { "import.meta.env": "{}" },
   // Inter's font files are read as bytes for the share picture.
   "rules": [{ "type": "Data", "globs": ["**/*.ttf"], "fallthrough": false }],
+  // CIV-6017: the council data, read from Motions' own bucket. Way back: take this out, and the Worker reads Vercel's store.
+  "r2_buckets": [{ "binding": "DATA", "bucket_name": "motions-data" }],
   "workers_dev": true,
   "preview_urls": false,
   "assets": {
