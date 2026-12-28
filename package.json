@@ -26,7 +26,7 @@
     "@tailwindcss/vite": "^4.3.5",
     "@turf/union": "^7.5.1",
     "@vercel/analytics": "^2.0.1",
-    "@vercel/blob": "^2.9.0",
+    "@vercel/blob": "^3.0.1",
     "@vercel/speed-insights": "^2.1.1",
     "aws4fetch": "^1.0.20",
     "clsx": "^2.1.1",
